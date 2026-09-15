@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createSession } from '../api/createSession'
 import { isPbsApiError } from '../api/errors'
 import { resolveCurrencyOptions } from '../constants/currencies'
@@ -51,6 +51,8 @@ export function usePbsDropinFlow(props: PbsDropinProps): UsePbsDropinFlowResult 
 	const [status, setStatus] = useState<DropinFlowStatus>('idle')
 	const [submitError, setSubmitError] = useState<string | null>(null)
 	const [session, setSession] = useState<CreateSessionResponse | null>(null)
+	const suppressSubmitRef = useRef(false)
+	const sessionRequestIdRef = useRef(0)
 
 	const resolvedAccessToken = props.accessToken.trim()
 	const resolvedApiBaseUrl =
@@ -90,12 +92,21 @@ export function usePbsDropinFlow(props: PbsDropinProps): UsePbsDropinFlowResult 
 	}, [props.accessToken, props.publicStoreId, props.returnUrl, props.consentMode])
 
 	const resetSession = useCallback(() => {
+		suppressSubmitRef.current = true
+		sessionRequestIdRef.current += 1
 		setSession(null)
 		setSubmitError(null)
 		setStatus('idle')
+		window.setTimeout(() => {
+			suppressSubmitRef.current = false
+		}, 250)
 	}, [])
 
 	const submit = useCallback(async () => {
+		if (suppressSubmitRef.current) {
+			return
+		}
+
 		if (form.provider !== 'adyen') {
 			setSubmitError(getPbsMessages(locale).stripeUnavailable)
 			setStatus('error')
@@ -118,6 +129,8 @@ export function usePbsDropinFlow(props: PbsDropinProps): UsePbsDropinFlowResult 
 			return
 		}
 
+		const requestId = sessionRequestIdRef.current + 1
+		sessionRequestIdRef.current = requestId
 		setStatus('submitting')
 		setSubmitError(null)
 
@@ -139,10 +152,16 @@ export function usePbsDropinFlow(props: PbsDropinProps): UsePbsDropinFlowResult 
 				accessToken: resolvedAccessToken,
 				body,
 			})
+			if (requestId !== sessionRequestIdRef.current) {
+				return
+			}
 			setSession(created)
 			setStatus('ready')
 			props.onSessionCreated?.(created)
 		} catch (error: unknown) {
+			if (requestId !== sessionRequestIdRef.current) {
+				return
+			}
 			const message = isPbsApiError(error)
 				? `${error.status}: ${error.message}`
 				: error instanceof Error

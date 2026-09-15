@@ -2,7 +2,7 @@
 
 > **English** — `npm install pbs-dropin @adyen/adyen-web`, then `import "pbs-dropin/styles"`. Required props: `accessToken`, `publicStoreId`, `returnUrl`. Jump to [Install](#install), [PMS props](#props-pms-obligatoires--hybrides), [form fields](#champs-du-formulaire), [capture / pre-auth](#capture-et-pré-autorisation), [lineItems / Klarna](#lineitems-et-klarna--bnpl), [example](#exemple-dintégration).
 
-Widget React pour l’API publique de session Septeo Payments et le Drop-in Adyen. Version `0.2.1` : le layout et quelques règles produit peuvent encore évoluer.
+Widget React pour l’API publique de session Septeo Payments et le Drop-in Adyen. Version `0.2.2` : le layout et quelques règles produit peuvent encore évoluer.
 
 ## Rôle
 

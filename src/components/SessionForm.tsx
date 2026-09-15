@@ -65,6 +65,9 @@ export function SessionForm({
       className="pbs-dropin__form"
       onSubmit={(event) => {
         event.preventDefault();
+        if (onResetSession || !canSubmit || disabled) {
+          return;
+        }
         onSubmit();
       }}
     >
@@ -305,7 +308,11 @@ export function SessionForm({
             type="button"
             className="pbs-dropin__button pbs-dropin__button--secondary"
             data-testid="pbs-reset-session"
-            onClick={onResetSession}
+            onClick={(event) => {
+              event.preventDefault();
+              event.stopPropagation();
+              onResetSession();
+            }}
           >
             {messages.cancelSession}
           </button>

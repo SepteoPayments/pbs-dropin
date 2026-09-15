@@ -39,12 +39,19 @@ export function AdyenDropinMount({
 	onError,
 }: AdyenDropinMountProps) {
 	const dropinRef = useRef<Dropin | null>(null)
+	const onPaymentCompletedRef = useRef(onPaymentCompleted)
+	const onErrorRef = useRef(onError)
+	const messagesRef = useRef(messages)
 	const [mountError, setMountError] = useState<string | null>(null)
 	const [paymentMessage, setPaymentMessage] = useState<string | null>(null)
 
+	onPaymentCompletedRef.current = onPaymentCompleted
+	onErrorRef.current = onError
+	messagesRef.current = messages
+
 	useEffect(() => {
 		if (!clientKey) {
-			setMountError(messages.adyenClientKeyRequired)
+			setMountError(messagesRef.current.adyenClientKeyRequired)
 			return
 		}
 
@@ -70,18 +77,18 @@ export function AdyenDropinMount({
 					clientKey,
 					...(translations ? { translations } : {}),
 					onPaymentCompleted: (result: PaymentCompletedData) => {
-						setPaymentMessage(messages.paymentCompleted(result.resultCode))
-						onPaymentCompleted?.({ resultCode: result.resultCode })
+						setPaymentMessage(messagesRef.current.paymentCompleted(result.resultCode))
+						onPaymentCompletedRef.current?.({ resultCode: result.resultCode })
 					},
 					onPaymentFailed: (result: PaymentFailedData) => {
-						const error = new Error(messages.paymentFailed(result.resultCode))
+						const error = new Error(messagesRef.current.paymentFailed(result.resultCode))
 						setMountError(error.message)
-						onError?.(error)
+						onErrorRef.current?.(error)
 					},
 					onError: (error: Error) => {
 						debugLog('Adyen drop-in error', { message: error.message })
 						setMountError(error.message)
-						onError?.(error)
+						onErrorRef.current?.(error)
 					},
 				}
 
@@ -114,10 +121,10 @@ export function AdyenDropinMount({
 				dropinRef.current = new Dropin(checkout, dropinConfiguration).mount(`#${DROPIN_CONTAINER_ID}`)
 				setMountError(null)
 			} catch (error: unknown) {
-				const message = error instanceof Error ? error.message : messages.adyenMountFailed
+				const message = error instanceof Error ? error.message : messagesRef.current.adyenMountFailed
 				debugLog('Adyen drop-in mount failed', { message })
 				setMountError(message)
-				onError?.(error instanceof Error ? error : new Error(message))
+				onErrorRef.current?.(error instanceof Error ? error : new Error(message))
 			}
 		}
 
@@ -128,7 +135,7 @@ export function AdyenDropinMount({
 			dropinRef.current?.unmount?.()
 			dropinRef.current = null
 		}
-	}, [session, clientKey, environment, locale, countryCode, translations, messages, onPaymentCompleted, onError])
+	}, [session, clientKey, environment, locale, countryCode, translations])
 
 	return (
 		<div className='pbs-dropin__adyen'>

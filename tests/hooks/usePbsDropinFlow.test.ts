@@ -280,6 +280,48 @@ describe("usePbsDropinFlow", () => {
     expect(result.current.status).toBe("error");
   });
 
+  it("does not reopen a session after resetSession", async () => {
+    createSessionMock.mockResolvedValue({
+      sessionRequestId: "req",
+      status: "CREATED",
+      publicSessionId: "pub",
+      clientSession: { id: "id", sessionData: "data" },
+      expiresAt: "2030-01-01T00:00:00Z",
+    });
+
+    const { result } = renderHook(() => usePbsDropinFlow(dropinTestProps()));
+    await submitWithCountry(result);
+
+    await waitFor(() => {
+      expect(result.current.session).not.toBeNull();
+    });
+
+    act(() => {
+      result.current.resetSession();
+    });
+    expect(result.current.session).toBeNull();
+    expect(result.current.status).toBe("idle");
+
+    await act(async () => {
+      await result.current.submit();
+    });
+    expect(result.current.session).toBeNull();
+    expect(createSessionMock).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      await new Promise((resolve) => {
+        window.setTimeout(resolve, 300);
+      });
+    });
+    await act(async () => {
+      await result.current.submit();
+    });
+    await waitFor(() => {
+      expect(result.current.session).not.toBeNull();
+    });
+    expect(createSessionMock).toHaveBeenCalledTimes(2);
+  });
+
   it("forces MANUAL capture when preAuth is enabled and clears preAuth on IMMEDIATE", () => {
     const { result } = renderHook(() => usePbsDropinFlow(dropinTestProps()));
 

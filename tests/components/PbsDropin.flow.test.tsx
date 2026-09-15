@@ -69,10 +69,18 @@ describe("PbsDropin session flow", () => {
     expect(screen.getByTestId("pbs-reset-session")).toHaveTextContent(
       "Annuler la session",
     );
+    expect(createSessionMock).toHaveBeenCalledTimes(1);
     await user.click(screen.getByTestId("pbs-reset-session"));
     expect(screen.queryByTestId("pbs-adyen-dropin")).not.toBeInTheDocument();
     expect(screen.getByTestId("pbs-submit-session")).toBeEnabled();
     expect(screen.getByTestId("pbs-country")).toHaveValue("France");
+    expect(createSessionMock).toHaveBeenCalledTimes(1);
+    await new Promise((resolve) => {
+      window.setTimeout(resolve, 300);
+    });
+    expect(createSessionMock).toHaveBeenCalledTimes(1);
+    expect(screen.queryByTestId("pbs-adyen-dropin")).not.toBeInTheDocument();
+    expect(screen.getByTestId("pbs-submit-session")).toBeEnabled();
   });
 
   it("sends lineItems when they are passed as a prop and a country is selected", async () => {
