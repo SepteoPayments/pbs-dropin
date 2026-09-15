@@ -8,6 +8,7 @@ describe('ThemeSwitcher', () => {
 		const onChange = vi.fn()
 		render(<ThemeSwitcher theme='bleu' label='Thème de couleur' onChange={onChange} />)
 		expect(screen.getByTestId('pbs-theme-bleu')).toHaveAttribute('aria-pressed', 'true')
+		expect(screen.getByTestId('pbs-theme-bleu')).toHaveTextContent('Azur orangé')
 		expect(screen.getByRole('group', { name: 'Thème de couleur' })).toBeInTheDocument()
 	})
 

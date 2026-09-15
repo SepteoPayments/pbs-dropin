@@ -62,7 +62,7 @@ export function SessionForm({
 
   return (
     <form
-      className="pbs-dropin__section"
+      className="pbs-dropin__form"
       onSubmit={(event) => {
         event.preventDefault();
         onSubmit();
@@ -300,22 +300,23 @@ export function SessionForm({
       </div>
 
       <div className="pbs-dropin__actions">
-        <button
-          type="submit"
-          className="pbs-dropin__button"
-          data-testid="pbs-submit-session"
-          disabled={!canSubmit || disabled}
-        >
-          {isSubmitting ? messages.creatingSession : messages.createSession}
-        </button>
-        {onResetSession && (
+        {onResetSession ? (
           <button
             type="button"
             className="pbs-dropin__button pbs-dropin__button--secondary"
             data-testid="pbs-reset-session"
             onClick={onResetSession}
           >
-            {messages.newSession}
+            {messages.cancelSession}
+          </button>
+        ) : (
+          <button
+            type="submit"
+            className="pbs-dropin__button"
+            data-testid="pbs-submit-session"
+            disabled={!canSubmit || disabled}
+          >
+            {isSubmitting ? messages.creatingSession : messages.createSession}
           </button>
         )}
       </div>

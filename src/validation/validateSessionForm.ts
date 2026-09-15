@@ -47,8 +47,13 @@ export function validateSessionForm(input: SessionFormValidationInput): SessionF
 
 	if (form.amount.trim().length === 0) {
 		errors.amount = messages.amountRequired
-	} else if (majorAmountToCents(form.amount) === null) {
-		errors.amount = messages.amountInvalid
+	} else {
+		const amountCents = majorAmountToCents(form.amount)
+		if (amountCents === null) {
+			errors.amount = messages.amountInvalid
+		} else if (amountCents === 0 && !form.tokenizationEnabled) {
+			errors.amount = messages.amountInvalid
+		}
 	}
 
 	if (form.currency.trim().length === 0) {

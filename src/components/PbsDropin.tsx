@@ -36,52 +36,54 @@ export function PbsDropin(props: PbsDropinProps) {
           onChange={setTheme}
         />
       )}
-      <SessionForm
-        form={flow.form}
-        errors={flow.errors}
-        messages={messages}
-        availableLocales={flow.availableLocales}
-        showLanguageSelector={flow.showLanguageSelector}
-        currencyOptions={flow.currencyOptions}
-        apiBaseUrlPropProvided={isProvidedProp(props.apiBaseUrl)}
-        adyenClientKeyPropProvided={isProvidedProp(props.adyenClientKey)}
-        showConsentMode={props.consentMode === undefined}
-        disabled={flow.status === "submitting" || flow.session !== null}
-        canSubmit={flow.canSubmit}
-        isSubmitting={flow.status === "submitting"}
-        onFieldChange={flow.updateField}
-        onSubmit={() => {
-          void flow.submit();
-        }}
-        onResetSession={flow.session ? flow.resetSession : undefined}
-      />
-
-      {flow.form.provider === "stripe" && (
-        <StripeUnavailable message={messages.stripeUnavailable} />
-      )}
-
-      {flow.submitError && (
-        <div
-          className="pbs-dropin__banner pbs-dropin__banner--error"
-          role="alert"
-        >
-          {flow.submitError}
-        </div>
-      )}
-
-      {flow.session && flow.form.provider === "adyen" && (
-        <AdyenDropinMount
-          session={flow.session}
-          clientKey={flow.resolvedAdyenClientKey}
-          environment={flow.adyenEnvironment}
-          locale={flow.locale}
-          countryCode={flow.form.shopperCountryCode}
-          translations={props.adyenTranslations}
+      <div className="pbs-dropin__section" data-testid="pbs-dropin-card">
+        <SessionForm
+          form={flow.form}
+          errors={flow.errors}
           messages={messages}
-          onPaymentCompleted={props.onPaymentCompleted}
-          onError={props.onError}
+          availableLocales={flow.availableLocales}
+          showLanguageSelector={flow.showLanguageSelector}
+          currencyOptions={flow.currencyOptions}
+          apiBaseUrlPropProvided={isProvidedProp(props.apiBaseUrl)}
+          adyenClientKeyPropProvided={isProvidedProp(props.adyenClientKey)}
+          showConsentMode={props.consentMode === undefined}
+          disabled={flow.status === "submitting" || flow.session !== null}
+          canSubmit={flow.canSubmit}
+          isSubmitting={flow.status === "submitting"}
+          onFieldChange={flow.updateField}
+          onSubmit={() => {
+            void flow.submit();
+          }}
+          onResetSession={flow.session ? flow.resetSession : undefined}
         />
-      )}
+
+        {flow.form.provider === "stripe" && (
+          <StripeUnavailable message={messages.stripeUnavailable} />
+        )}
+
+        {flow.submitError && (
+          <div
+            className="pbs-dropin__banner pbs-dropin__banner--error"
+            role="alert"
+          >
+            {flow.submitError}
+          </div>
+        )}
+
+        {flow.session && flow.form.provider === "adyen" && (
+          <AdyenDropinMount
+            session={flow.session}
+            clientKey={flow.resolvedAdyenClientKey}
+            environment={flow.adyenEnvironment}
+            locale={flow.locale}
+            countryCode={flow.form.shopperCountryCode}
+            translations={props.adyenTranslations}
+            messages={messages}
+            onPaymentCompleted={props.onPaymentCompleted}
+            onError={props.onError}
+          />
+        )}
+      </div>
     </div>
   );
 }

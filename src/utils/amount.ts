@@ -7,11 +7,11 @@ export function majorAmountToCents(value: string): number | null {
 		return null
 	}
 	const major = Number.parseFloat(normalized)
-	if (!Number.isFinite(major) || major <= 0) {
+	if (!Number.isFinite(major) || major < 0) {
 		return null
 	}
 	const cents = Math.round(major * CENTS_PER_MAJOR_UNIT)
-	if (cents <= 0) {
+	if (cents < 0) {
 		return null
 	}
 	return cents

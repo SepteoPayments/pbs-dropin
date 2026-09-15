@@ -54,15 +54,25 @@ describe("PbsDropin session flow", () => {
       expect(createSessionMock).toHaveBeenCalled();
     });
     expect(await screen.findByTestId("pbs-adyen-dropin")).toBeInTheDocument();
+    expect(screen.getByTestId("pbs-dropin-card")).toContainElement(
+      screen.getByTestId("pbs-reset-session"),
+    );
+    expect(screen.getByTestId("pbs-dropin-card")).toContainElement(
+      screen.getByTestId("pbs-adyen-dropin"),
+    );
     await waitFor(() => {
       expect(AdyenCheckout).toHaveBeenCalledWith(
         expect.objectContaining({ locale: "fr-FR", countryCode: "FR" }),
       );
     });
-    expect(screen.getByTestId("pbs-reset-session")).toBeInTheDocument();
+    expect(screen.queryByTestId("pbs-submit-session")).not.toBeInTheDocument();
+    expect(screen.getByTestId("pbs-reset-session")).toHaveTextContent(
+      "Annuler la session",
+    );
     await user.click(screen.getByTestId("pbs-reset-session"));
     expect(screen.queryByTestId("pbs-adyen-dropin")).not.toBeInTheDocument();
     expect(screen.getByTestId("pbs-submit-session")).toBeEnabled();
+    expect(screen.getByTestId("pbs-country")).toHaveValue("France");
   });
 
   it("sends lineItems when they are passed as a prop and a country is selected", async () => {
@@ -86,6 +96,48 @@ describe("PbsDropin session flow", () => {
           body: expect.objectContaining({
             shopperCountryCode: "FR",
             lineItems,
+          }),
+        }),
+      );
+    });
+  });
+
+  it("rejects a zero amount when tokenization is off", async () => {
+    const user = userEvent.setup();
+    render(<PbsDropin {...dropinTestProps()} />);
+
+    await selectFrance(user);
+    const amount = screen.getByLabelText(/montant/i);
+    await user.clear(amount);
+    await user.type(amount, "0");
+    await user.click(screen.getByTestId("pbs-submit-session"));
+
+    expect(
+      await screen.findByText(/le montant doit être un nombre positif/i),
+    ).toBeInTheDocument();
+    expect(createSessionMock).not.toHaveBeenCalled();
+  });
+
+  it("creates a session with amount 0 when tokenization is on", async () => {
+    const user = userEvent.setup();
+    render(<PbsDropin {...dropinTestProps()} />);
+
+    await selectFrance(user);
+    await user.click(screen.getByRole("checkbox", { name: /tokenisation/i }));
+    await user.type(screen.getByLabelText(/référence acheteur/i), "shopper-42");
+    const amount = screen.getByLabelText(/montant/i);
+    await user.clear(amount);
+    await user.type(amount, "0");
+    await user.click(screen.getByTestId("pbs-submit-session"));
+
+    await waitFor(() => {
+      expect(createSessionMock).toHaveBeenCalledWith(
+        expect.objectContaining({
+          body: expect.objectContaining({
+            amount: { value: 0, currency: "EUR" },
+            tokenization: expect.objectContaining({
+              shopperReference: "shopper-42",
+            }),
           }),
         }),
       );

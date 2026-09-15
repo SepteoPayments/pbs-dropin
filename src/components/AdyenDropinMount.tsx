@@ -131,7 +131,7 @@ export function AdyenDropinMount({
 	}, [session, clientKey, environment, locale, countryCode, translations, messages, onPaymentCompleted, onError])
 
 	return (
-		<div className='pbs-dropin__section'>
+		<div className='pbs-dropin__adyen'>
 			{mountError && <div className='pbs-dropin__banner pbs-dropin__banner--error'>{mountError}</div>}
 			{paymentMessage && <div className='pbs-dropin__banner pbs-dropin__banner--success'>{paymentMessage}</div>}
 			<div id={DROPIN_CONTAINER_ID} className='pbs-dropin__widget' data-testid='pbs-adyen-dropin' />

@@ -37,7 +37,7 @@ export interface PbsMessages {
   captureModeHelp: string;
   createSession: string;
   creatingSession: string;
-  newSession: string;
+  cancelSession: string;
   stripeUnavailable: string;
   paymentCompleted: (resultCode: string) => string;
   paymentFailed: (resultCode: string) => string;
@@ -99,7 +99,7 @@ const FR: PbsMessages = {
   captureModeHelp: "Aide sur le mode de capture",
   createSession: "Créer la session",
   creatingSession: "Création de la session…",
-  newSession: "Nouvelle session",
+  cancelSession: "Annuler la session",
   stripeUnavailable:
     "Stripe n’est pas disponible dans cette version. Sélectionnez Adyen pour créer une session.",
   paymentCompleted: (resultCode) => `Paiement ${resultCode}`,
@@ -166,7 +166,7 @@ const EN: PbsMessages = {
   captureModeHelp: "Help about capture mode",
   createSession: "Create session",
   creatingSession: "Creating session…",
-  newSession: "New session",
+  cancelSession: "Cancel session",
   stripeUnavailable:
     "Stripe is not available in this version. Select Adyen to create a session.",
   paymentCompleted: (resultCode) => `Payment ${resultCode}`,
@@ -230,7 +230,7 @@ const ES: PbsMessages = {
   captureModeHelp: "Ayuda sobre el modo de captura",
   createSession: "Crear la sesión",
   creatingSession: "Creando la sesión…",
-  newSession: "Nueva sesión",
+  cancelSession: "Cancelar la sesión",
   stripeUnavailable:
     "Stripe no está disponible en esta versión. Seleccione Adyen para crear una sesión.",
   paymentCompleted: (resultCode) => `Pago ${resultCode}`,

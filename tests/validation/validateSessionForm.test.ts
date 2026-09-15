@@ -112,6 +112,32 @@ describe('validateSessionForm', () => {
 		expect(errors.recurringModel).toBeUndefined()
 	})
 
+	it('rejects a zero amount when tokenization is off', () => {
+		const errors = validateSessionForm({
+			form: form({ amount: '0', tokenizationEnabled: false }),
+			accessToken: 'token',
+			publicStoreId: 'store-1',
+			returnUrl: 'https://exemple.fr/retour',
+		})
+		expect(errors.amount).toBe('Le montant doit être un nombre positif')
+	})
+
+	it('accepts a zero amount when tokenization is on', () => {
+		const errors = validateSessionForm({
+			form: form({
+				amount: '0,00',
+				tokenizationEnabled: true,
+				shopperReference: 'shopper-42',
+				recurringModel: 'CARD_ON_FILE',
+			}),
+			accessToken: 'token',
+			publicStoreId: 'store-1',
+			returnUrl: 'https://exemple.fr/retour',
+		})
+		expect(errors.amount).toBeUndefined()
+		expect(errors).toEqual({})
+	})
+
 	it('accepts a valid form', () => {
 		const errors = validateSessionForm({
 			form: form(),

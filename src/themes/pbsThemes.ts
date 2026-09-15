@@ -22,6 +22,7 @@ export interface ThemeVars {
   "--c-ibg": string;
   "--c-ring": string;
   "--c-blur": string;
+  "--c-saturate"?: string;
   "--c-menu": string;
   "--c-input-shadow"?: string;
   "--c-accent-bar"?: string;
@@ -47,16 +48,16 @@ const THEME_BLANC: ThemeDef = {
   swatch: "#6366f1",
   vars: {
     "--c-bg":
-      "radial-gradient(ellipse at 50% 0%, #e6e6f0 0%, #ebebf3 40%, #eeeef6 100%)",
-    "--c-surface": "linear-gradient(170deg, #ffffff 0%, #fafafd 100%)",
+      "radial-gradient(ellipse at 50% 0%, #f4f4f8 0%, #f7f7fb 40%, #fafafc 100%)",
+    "--c-surface": "linear-gradient(170deg, #ffffff 0%, #fdfdfe 100%)",
     "--c-form-bg": "#ffffff",
-    "--c-surface2": "#e8e8f2",
+    "--c-surface2": "#f3f3f7",
     "--c-seg-active": "#ffffff",
-    "--c-border": "#e2e2ec",
-    "--c-input-border": "#dcdce8",
+    "--c-border": "#efeff4",
+    "--c-input-border": "#ececf1",
     "--c-bfocus": "#6366f1",
     "--c-text": "#18181b",
-    "--c-muted": "#6b6b7a",
+    "--c-muted": "#737384",
     "--c-accent": "#6366f1",
     "--c-atext": "#ffffff",
     "--c-accent-pill": "#eef2ff",
@@ -65,7 +66,7 @@ const THEME_BLANC: ThemeDef = {
     "--c-btnhov": "#4f46e5",
     "--c-btn-glow": "rgba(99,102,241,0.32)",
     "--c-card-shadow": LIGHT_CARD_SHADOW,
-    "--c-ibg": "#f7f7fc",
+    "--c-ibg": "#fafafc",
     "--c-ring": "rgba(99,102,241,0.18)",
     "--c-blur": "0px",
     "--c-menu": "#ffffff",
@@ -77,7 +78,7 @@ const THEME_BLANC: ThemeDef = {
 };
 
 const THEME_BLEU: ThemeDef = {
-  label: "Bleu",
+  label: "Azur orangé",
   swatch: "#f97316",
   vars: {
     "--c-bg":
@@ -151,12 +152,12 @@ const THEME_ETHER: ThemeDef = {
   swatch: "#a5b4fc",
   vars: {
     "--c-bg": "transparent",
-    "--c-surface": "rgba(255,255,255,0.16)",
-    "--c-form-bg": "rgba(255,255,255,0.14)",
-    "--c-surface2": "rgba(15,18,28,0.05)",
-    "--c-seg-active": "rgba(255,255,255,0.62)",
-    "--c-border": "rgba(255,255,255,0.42)",
-    "--c-input-border": "rgba(15,18,28,0.08)",
+    "--c-surface": "transparent",
+    "--c-form-bg": "transparent",
+    "--c-surface2": "rgba(0, 0, 0, 0.03)",
+    "--c-seg-active": "rgba(0, 0, 0, 0.07)",
+    "--c-border": "rgba(0, 0, 0, 0.08)",
+    "--c-input-border": "rgba(0, 0, 0, 0.08)",
     "--c-bfocus": "#6366f1",
     "--c-text": "#18181b",
     "--c-muted": "#5c5c6e",
@@ -168,10 +169,11 @@ const THEME_ETHER: ThemeDef = {
     "--c-btnhov": "#4f46e5",
     "--c-btn-glow": "transparent",
     "--c-card-shadow": "none",
-    "--c-ibg": "rgba(15,18,28,0.05)",
+    "--c-ibg": "rgba(0, 0, 0, 0.03)",
     "--c-ring": "rgba(99,102,241,0.18)",
     "--c-blur": "40px",
-    "--c-menu": "rgba(255,255,255,0.55)",
+    "--c-saturate": "1.4",
+    "--c-menu": "rgba(255, 255, 255, 0.94)",
     "--c-accent-bar":
       "linear-gradient(90deg, #6366f1 0%, #7c3aed 50%, #a855f7 100%)",
     "--c-accent-bar-h": LIGHT_ACCENT_BAR_H,

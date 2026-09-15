@@ -32,6 +32,23 @@ describe("formToSessionRequest", () => {
     expect(request.capture).toEqual({ mode: "DELAYED", delayHours: 48 });
   });
 
+  it("maps a zero amount when tokenization is enabled", () => {
+    const request = formToSessionRequest(
+      form({
+        amount: "0",
+        tokenizationEnabled: true,
+        shopperReference: "shopper-42",
+        recurringModel: "SUBSCRIPTION",
+      }),
+    );
+    expect(request.amount).toEqual({ value: 0, currency: "EUR" });
+    expect(request.tokenization).toEqual({
+      shopperReference: "shopper-42",
+      recurringModel: "SUBSCRIPTION",
+      consentMode: "ASK_FOR_CONSENT",
+    });
+  });
+
   it("maps tokenization when enabled", () => {
     const request = formToSessionRequest(
       form({

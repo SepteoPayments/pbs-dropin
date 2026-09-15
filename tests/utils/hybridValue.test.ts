@@ -10,10 +10,16 @@ describe('majorAmountToCents', () => {
 		expect(majorAmountToCents('10,50')).toBe(1050)
 	})
 
-	it('rejects zero, invalid and empty values', () => {
-		expect(majorAmountToCents('0')).toBeNull()
+	it('parses zero as 0 cents', () => {
+		expect(majorAmountToCents('0')).toBe(0)
+		expect(majorAmountToCents('0.00')).toBe(0)
+		expect(majorAmountToCents('0,00')).toBe(0)
+	})
+
+	it('rejects invalid and empty values', () => {
 		expect(majorAmountToCents('')).toBeNull()
 		expect(majorAmountToCents('abc')).toBeNull()
+		expect(majorAmountToCents('-1')).toBeNull()
 		expect(majorAmountToCents('10.555')).toBeNull()
 	})
 })
