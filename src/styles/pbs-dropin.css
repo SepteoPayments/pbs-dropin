@@ -541,6 +541,21 @@
   cursor: pointer;
 }
 
+.pbs-dropin__select:disabled,
+.pbs-dropin__input:disabled,
+.pbs-dropin__textarea:disabled {
+  cursor: not-allowed;
+}
+
+.pbs-dropin__field--locked,
+.pbs-dropin__field--locked .pbs-dropin__select {
+  cursor: not-allowed;
+}
+
+.pbs-dropin__field--locked .pbs-dropin__select {
+  pointer-events: none;
+}
+
 .pbs-dropin input:focus,
 .pbs-dropin input:focus-visible,
 .pbs-dropin select:focus,

@@ -131,7 +131,9 @@ describe("PbsDropin", () => {
 
   it("shows the pre-auth hint in a hover tooltip next to capture mode", () => {
     render(<PbsDropin {...dropinTestProps()} />);
-    expect(document.querySelector(".pbs-dropin__hint")).toBeNull();
+    expect(
+      document.querySelector("[data-testid=pbs-capture-mode] .pbs-dropin__hint"),
+    ).toBeNull();
     const help = screen.getByTestId("pbs-capture-mode-help");
     expect(help).toHaveAccessibleName("Aide sur le mode de capture");
     expect(help).toHaveAccessibleDescription(
@@ -256,10 +258,20 @@ describe("PbsDropin", () => {
     expect(
       screen.getByRole("radio", { name: /demander le consentement/i }),
     ).toBeChecked();
+    const options = screen.getByRole("group", { name: /options/i });
     const consentMode = screen.getByTestId("pbs-consent-mode");
+    const providerRow = screen.getByTestId("pbs-provider-reference-row");
     const shopperReference = screen.getByLabelText(/référence acheteur/i);
     expect(
-      consentMode.compareDocumentPosition(shopperReference) &
+      options.compareDocumentPosition(consentMode) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(
+      consentMode.compareDocumentPosition(providerRow) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(
+      providerRow.compareDocumentPosition(shopperReference) &
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
     expect(consentMode).toHaveClass("pbs-dropin__radios--two");
@@ -303,14 +315,54 @@ describe("PbsDropin", () => {
     );
   });
 
-  it("shows Stripe as unavailable when selected", async () => {
-    const user = userEvent.setup();
+  it("freezes the provider select on Adyen", () => {
     render(<PbsDropin {...dropinTestProps()} />);
-    await user.selectOptions(screen.getByLabelText("Prestataire"), "stripe");
-    expect(screen.getByRole("status")).toHaveTextContent(
-      /stripe n’est pas disponible/i,
+    const provider = screen.getByLabelText(/prestataire/i);
+    expect(provider).toBeDisabled();
+    expect(provider).toHaveValue("adyen");
+    expect(provider).toHaveTextContent("Stripe");
+    expect(screen.getByLabelText(/montant/i)).toBeEnabled();
+    expect(screen.queryByText(/stripe à venir/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    expect(provider.closest(".pbs-dropin__field")).toHaveClass(
+      "pbs-dropin__field--locked",
     );
-    expect(screen.getByTestId("pbs-submit-session")).toBeDisabled();
+  });
+
+  it("places capture, then options, then provider and reference", () => {
+    render(<PbsDropin {...dropinTestProps()} />);
+    const capture = screen.getByTestId("pbs-capture-mode");
+    const options = screen.getByRole("group", { name: /options/i });
+    const providerRow = screen.getByTestId("pbs-provider-reference-row");
+    expect(
+      capture.compareDocumentPosition(options) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(
+      options.compareDocumentPosition(providerRow) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  it("applies className on the root next to pbs-dropin", () => {
+    render(<PbsDropin {...dropinTestProps({ className: "pms-checkout" })} />);
+    expect(screen.getByTestId("pbs-dropin")).toHaveClass(
+      "pbs-dropin",
+      "pms-checkout",
+    );
+  });
+
+  it("applies theme.formBackground on the root style", () => {
+    render(
+      <PbsDropin
+        {...dropinTestProps({
+          theme: { formBackground: "#ffeedd", fieldBackground: "#112233" },
+        })}
+      />,
+    );
+    const root = screen.getByTestId("pbs-dropin");
+    expect(root.style.getPropertyValue("--c-form-bg")).toBe("#ffeedd");
+    expect(root.style.getPropertyValue("--c-ibg")).toBe("#112233");
   });
 
   it("defaults to azur and hides the theme switcher", () => {

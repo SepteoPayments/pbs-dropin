@@ -10,5 +10,9 @@ export type {
 	CreateSessionResponse,
 	AdyenSessionConfig,
 } from './session'
-export type { PbsDropinProps, PbsDropinCallbacks } from './props'
+export type {
+	PbsDropinProps,
+	PbsDropinCallbacks,
+	PbsDropinThemeOverrides,
+} from './props'
 export type { ThemeName } from '../themes/pbsThemes'

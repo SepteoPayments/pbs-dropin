@@ -6,11 +6,11 @@ import {
   PBS_THEMES,
   type ThemeName,
 } from "../themes/pbsThemes";
+import { themeOverridesToCssVars } from "../themes/themeOverrides";
 import type { PbsDropinProps } from "../types";
 import { isProvidedProp } from "../utils/hybridValue";
 import { AdyenDropinMount } from "./AdyenDropinMount";
 import { SessionForm } from "./SessionForm";
-import { StripeUnavailable } from "./StripeUnavailable";
 import { ThemeSwitcher } from "./ThemeSwitcher";
 
 export function PbsDropin(props: PbsDropinProps) {
@@ -21,13 +21,19 @@ export function PbsDropin(props: PbsDropinProps) {
     props.defaultTheme ?? DEFAULT_PBS_THEME,
   );
   const themeVars = PBS_THEMES[theme].vars as CSSProperties;
+  const className = ["pbs-dropin", props.className].filter(Boolean).join(" ");
+  const style: CSSProperties = {
+    ...themeVars,
+    ...themeOverridesToCssVars(props.theme),
+    ...props.style,
+  };
 
   return (
     <div
-      className="pbs-dropin"
+      className={className}
       data-testid="pbs-dropin"
       data-theme={theme}
-      style={themeVars}
+      style={style}
     >
       {showThemeSwitcher && (
         <ThemeSwitcher
@@ -56,10 +62,6 @@ export function PbsDropin(props: PbsDropinProps) {
           }}
           onResetSession={flow.session ? flow.resetSession : undefined}
         />
-
-        {flow.form.provider === "stripe" && (
-          <StripeUnavailable message={messages.stripeUnavailable} />
-        )}
 
         {flow.submitError && (
           <div

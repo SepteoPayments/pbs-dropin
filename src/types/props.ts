@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import type { ThemeName } from "../themes/pbsThemes";
 import type { CreateSessionLineItem, CreateSessionResponse } from "./session";
 import type { AdyenEnvironment, ConsentMode } from "./enums";
@@ -5,7 +6,33 @@ import type { AdyenEnvironment, ConsentMode } from "./enums";
 export interface PbsDropinCallbacks {
   onSessionCreated?: (session: CreateSessionResponse) => void;
   onPaymentCompleted?: (result: { resultCode: string }) => void;
+  onSessionCancelled?: () => void;
   onError?: (error: Error) => void;
+}
+
+/**
+ * Public camelCase tokens mapped onto internal `--c-*` CSS variables.
+ * The PMS never types those variables; pass this object instead.
+ */
+export interface PbsDropinThemeOverrides {
+  /** Card / form surface → `--c-form-bg`. */
+  formBackground?: string;
+  /** Light text fields → `--c-ibg`. */
+  fieldBackground?: string;
+  /** Capture radios, checkboxes — one step darker → `--c-surface2`. */
+  controlBackground?: string;
+  /** Selected segment → `--c-seg-active`. */
+  selectedBackground?: string;
+  /** Top accent bar (use `"none"` to hide) → `--c-accent-bar`. */
+  accentBar?: string;
+  /** Bar height (use `"0px"` to hide) → `--c-accent-bar-h`. */
+  accentBarHeight?: string;
+  /** Card / control border → `--c-border`. */
+  border?: string;
+  /** Body text → `--c-text`. */
+  text?: string;
+  /** Primary button → `--c-btn`. */
+  button?: string;
 }
 
 export interface PbsDropinProps extends PbsDropinCallbacks {
@@ -54,4 +81,19 @@ export interface PbsDropinProps extends PbsDropinCallbacks {
   showThemeSwitcher?: boolean;
   /** Theme applied on first render. Defaults to azur. */
   defaultTheme?: ThemeName;
+  /**
+   * Extra class on the root (merged with `pbs-dropin`).
+   * Host CSS loaded after `pbs-dropin/styles` wins.
+   */
+  className?: string;
+  /**
+   * Documented colour tokens mapped to internal CSS variables.
+   * Applied after `defaultTheme` vars, before `style`.
+   */
+  theme?: PbsDropinThemeOverrides;
+  /**
+   * Escape hatch for extra CSS (including `--c-*` variables).
+   * Applied last, after `theme`.
+   */
+  style?: CSSProperties;
 }

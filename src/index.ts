@@ -6,6 +6,7 @@ export type { PbsUiLanguage, PbsUiLocale } from './constants/locales'
 export type {
 	PbsDropinProps,
 	PbsDropinCallbacks,
+	PbsDropinThemeOverrides,
 	SessionFormValues,
 	PaymentProvider,
 	CaptureMode,

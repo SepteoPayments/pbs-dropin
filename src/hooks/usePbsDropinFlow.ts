@@ -97,10 +97,11 @@ export function usePbsDropinFlow(props: PbsDropinProps): UsePbsDropinFlowResult 
 		setSession(null)
 		setSubmitError(null)
 		setStatus('idle')
+		props.onSessionCancelled?.()
 		window.setTimeout(() => {
 			suppressSubmitRef.current = false
 		}, 250)
-	}, [])
+	}, [props.onSessionCancelled])
 
 	const submit = useCallback(async () => {
 		if (suppressSubmitRef.current) {

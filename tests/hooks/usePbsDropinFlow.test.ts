@@ -280,6 +280,33 @@ describe("usePbsDropinFlow", () => {
     expect(result.current.status).toBe("error");
   });
 
+  it("calls onSessionCancelled when resetSession runs", async () => {
+    const onSessionCancelled = vi.fn();
+    createSessionMock.mockResolvedValue({
+      sessionRequestId: "req",
+      status: "CREATED",
+      publicSessionId: "pub",
+      clientSession: { id: "id", sessionData: "data" },
+      expiresAt: "2030-01-01T00:00:00Z",
+    });
+
+    const { result } = renderHook(() =>
+      usePbsDropinFlow(dropinTestProps({ onSessionCancelled })),
+    );
+    await submitWithCountry(result);
+
+    await waitFor(() => {
+      expect(result.current.session).not.toBeNull();
+    });
+
+    act(() => {
+      result.current.resetSession();
+    });
+    expect(onSessionCancelled).toHaveBeenCalledTimes(1);
+    expect(result.current.session).toBeNull();
+    expect(createSessionMock).toHaveBeenCalledTimes(1);
+  });
+
   it("does not reopen a session after resetSession", async () => {
     createSessionMock.mockResolvedValue({
       sessionRequestId: "req",

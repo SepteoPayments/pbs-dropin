@@ -45,7 +45,10 @@ describe("PbsDropin session flow", () => {
 
   it("creates a session then mounts the Adyen container", async () => {
     const user = userEvent.setup();
-    render(<PbsDropin {...dropinTestProps()} />);
+    const onSessionCancelled = vi.fn();
+    render(
+      <PbsDropin {...dropinTestProps({ onSessionCancelled })} />,
+    );
 
     await selectFrance(user);
     await user.click(screen.getByTestId("pbs-submit-session"));
@@ -71,6 +74,7 @@ describe("PbsDropin session flow", () => {
     );
     expect(createSessionMock).toHaveBeenCalledTimes(1);
     await user.click(screen.getByTestId("pbs-reset-session"));
+    expect(onSessionCancelled).toHaveBeenCalledTimes(1);
     expect(screen.queryByTestId("pbs-adyen-dropin")).not.toBeInTheDocument();
     expect(screen.getByTestId("pbs-submit-session")).toBeEnabled();
     expect(screen.getByTestId("pbs-country")).toHaveValue("France");

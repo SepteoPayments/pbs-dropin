@@ -100,6 +100,31 @@ export function SessionForm({
           onChange={(mode) => onFieldChange("captureMode", mode)}
         />
 
+        <SessionFlagsCheckboxes
+          preAuth={form.preAuth}
+          moto={form.moto}
+          tokenizationEnabled={form.tokenizationEnabled}
+          optionsLabel={messages.sessionOptions}
+          preAuthLabel={messages.preAuth}
+          motoLabel={messages.moto}
+          tokenizationLabel={messages.tokenization}
+          disabled={disabled}
+          onChange={(key, value) => onFieldChange(key, value)}
+        />
+
+        {form.tokenizationEnabled && showConsentMode && (
+          <ConsentModeRadios
+            value={form.consentMode}
+            label={messages.consentMode}
+            askLabel={messages.consentAsk}
+            forcedLabel={messages.consentForced}
+            disabled={disabled}
+            onChange={(mode: ConsentMode) =>
+              onFieldChange("consentMode", mode)
+            }
+          />
+        )}
+
         <div
           className={
             form.captureMode === "DELAYED"
@@ -110,9 +135,7 @@ export function SessionForm({
         >
           <ProviderSelect
             value={form.provider}
-            onChange={(value) => onFieldChange("provider", value)}
             label={messages.provider}
-            disabled={disabled}
             required
             error={errors.provider}
           />
@@ -154,78 +177,52 @@ export function SessionForm({
           )}
         </div>
 
-        <SessionFlagsCheckboxes
-          preAuth={form.preAuth}
-          moto={form.moto}
-          tokenizationEnabled={form.tokenizationEnabled}
-          optionsLabel={messages.sessionOptions}
-          preAuthLabel={messages.preAuth}
-          motoLabel={messages.moto}
-          tokenizationLabel={messages.tokenization}
-          disabled={disabled}
-          onChange={(key, value) => onFieldChange(key, value)}
-        />
-
         {form.tokenizationEnabled && (
-          <>
-            {showConsentMode && (
-              <ConsentModeRadios
-                value={form.consentMode}
-                label={messages.consentMode}
-                askLabel={messages.consentAsk}
-                forcedLabel={messages.consentForced}
+          <div className="pbs-dropin__tokenization">
+            <div className="pbs-dropin__field">
+              <FieldLabel htmlFor="pbs-shopper-ref" required>
+                {messages.shopperReference}
+              </FieldLabel>
+              <input
+                id="pbs-shopper-ref"
+                className="pbs-dropin__input"
+                value={form.shopperReference}
+                onChange={handleText("shopperReference")}
                 disabled={disabled}
-                onChange={(mode: ConsentMode) =>
-                  onFieldChange("consentMode", mode)
-                }
+                aria-required
               />
-            )}
-            <div className="pbs-dropin__tokenization">
-              <div className="pbs-dropin__field">
-                <FieldLabel htmlFor="pbs-shopper-ref" required>
-                  {messages.shopperReference}
-                </FieldLabel>
-                <input
-                  id="pbs-shopper-ref"
-                  className="pbs-dropin__input"
-                  value={form.shopperReference}
-                  onChange={handleText("shopperReference")}
-                  disabled={disabled}
-                  aria-required
-                />
-                <FieldError message={errors.shopperReference} />
-              </div>
-              <div className="pbs-dropin__field">
-                <FieldLabel htmlFor="pbs-recurring-model" required>
-                  {messages.recurringModel}
-                </FieldLabel>
-                <select
-                  id="pbs-recurring-model"
-                  className="pbs-dropin__select"
-                  value={form.recurringModel}
-                  onChange={(event) =>
-                    onFieldChange(
-                      "recurringModel",
-                      event.target.value as RecurringModel,
-                    )
-                  }
-                  disabled={disabled}
-                  aria-required
-                >
-                  <option value="SUBSCRIPTION">
-                    {messages.recurringSubscription}
-                  </option>
-                  <option value="CARD_ON_FILE">
-                    {messages.recurringCardOnFile}
-                  </option>
-                  <option value="UNSCHEDULED">
-                    {messages.recurringUnscheduled}
-                  </option>
-                </select>
-                <FieldError message={errors.recurringModel} />
-              </div>
+              <FieldError message={errors.shopperReference} />
             </div>
-          </>
+            <div className="pbs-dropin__field">
+              <FieldLabel htmlFor="pbs-recurring-model" required>
+                {messages.recurringModel}
+              </FieldLabel>
+              <select
+                id="pbs-recurring-model"
+                className="pbs-dropin__select"
+                value={form.recurringModel}
+                onChange={(event) =>
+                  onFieldChange(
+                    "recurringModel",
+                    event.target.value as RecurringModel,
+                  )
+                }
+                disabled={disabled}
+                aria-required
+              >
+                <option value="SUBSCRIPTION">
+                  {messages.recurringSubscription}
+                </option>
+                <option value="CARD_ON_FILE">
+                  {messages.recurringCardOnFile}
+                </option>
+                <option value="UNSCHEDULED">
+                  {messages.recurringUnscheduled}
+                </option>
+              </select>
+              <FieldError message={errors.recurringModel} />
+            </div>
+          </div>
         )}
 
         <div className="pbs-dropin__row" data-testid="pbs-amount-currency-row">
