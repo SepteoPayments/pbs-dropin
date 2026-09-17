@@ -1,32 +1,19 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { createSession } from '../api/createSession'
 import { isPbsApiError } from '../api/errors'
-import { resolveCurrencyOptions } from '../constants/currencies'
-import { DEFAULT_ADYEN_ENVIRONMENT, DEFAULT_API_BASE_URL } from '../constants/defaults'
-import { resolveAvailableLocales } from '../constants/locales'
-import { formToSessionRequest } from '../mappers/formToSessionRequest'
-import type {
-	AdyenEnvironment,
-	CreateSessionResponse,
-	PbsDropinProps,
-	SessionFormValues,
-} from '../types'
-import { applySessionFormChange } from '../utils/applySessionFormChange'
-import { createDefaultSessionForm } from '../utils/defaultForm'
-import { debugLog } from '../utils/debugLog'
-import { resolveHybridValue } from '../utils/hybridValue'
+import { DEFAULT_ADYEN_ENVIRONMENT, DEFAULT_API_BASE_URL, DEFAULT_LOCALE } from '../constants/defaults'
 import { getPbsMessages } from '../i18n/messages'
+import { toCreateSessionRequest } from '../mappers/toCreateSessionRequest'
+import type { AdyenEnvironment, CreateSessionResponse, PbsDropinProps } from '../types'
+import { debugLog } from '../utils/debugLog'
 import {
-	hasSessionFormErrors,
-	validateSessionForm,
-	type SessionFormErrors,
-} from '../validation/validateSessionForm'
+	firstSessionFieldError,
+	validateSessionFields,
+} from '../validation/validateSessionFields'
 
 export type DropinFlowStatus = 'idle' | 'submitting' | 'ready' | 'error'
 
 export interface UsePbsDropinFlowResult {
-	form: SessionFormValues
-	errors: SessionFormErrors
 	status: DropinFlowStatus
 	submitError: string | null
 	session: CreateSessionResponse | null
@@ -36,157 +23,106 @@ export interface UsePbsDropinFlowResult {
 	resolvedPublicStoreId: string
 	adyenEnvironment: AdyenEnvironment
 	locale: string
-	availableLocales: string[]
-	showLanguageSelector: boolean
-	currencyOptions: string[]
-	canSubmit: boolean
-	updateField: <K extends keyof SessionFormValues>(key: K, value: SessionFormValues[K]) => void
-	submit: () => Promise<void>
-	resetSession: () => void
+	shopperCountryCode: string
 }
 
 export function usePbsDropinFlow(props: PbsDropinProps): UsePbsDropinFlowResult {
-	const [form, setForm] = useState<SessionFormValues>(() => createDefaultSessionForm(props))
-	const [errors, setErrors] = useState<SessionFormErrors>({})
+	const createSessionKey = props.createSessionKey ?? 0
 	const [status, setStatus] = useState<DropinFlowStatus>('idle')
 	const [submitError, setSubmitError] = useState<string | null>(null)
 	const [session, setSession] = useState<CreateSessionResponse | null>(null)
-	const suppressSubmitRef = useRef(false)
-	const sessionRequestIdRef = useRef(0)
+	const propsRef = useRef(props)
+	const lastProcessedKeyRef = useRef(0)
+	const requestIdRef = useRef(0)
+	const hadSessionRef = useRef(false)
+
+	propsRef.current = props
 
 	const resolvedAccessToken = props.accessToken.trim()
-	const resolvedApiBaseUrl =
-		resolveHybridValue(form.apiBaseUrl, props.apiBaseUrl) || DEFAULT_API_BASE_URL
-	const resolvedAdyenClientKey = resolveHybridValue(form.adyenClientKey, props.adyenClientKey)
+	const resolvedApiBaseUrl = props.apiBaseUrl?.trim() || DEFAULT_API_BASE_URL
+	const resolvedAdyenClientKey = props.adyenClientKey?.trim() ?? ''
 	const resolvedPublicStoreId = props.publicStoreId.trim()
-	const resolvedReturnUrl = props.returnUrl.trim()
 	const adyenEnvironment = props.adyenEnvironment ?? DEFAULT_ADYEN_ENVIRONMENT
-	const availableLocales = resolveAvailableLocales(props.locales)
-	const showLanguageSelector = availableLocales.length > 1
-	const locale = form.locale
-	const currencyOptions = resolveCurrencyOptions(props.currencies)
-
-	const canSubmit =
-		form.provider === 'adyen' &&
-		status !== 'submitting' &&
-		session === null &&
-		resolvedAccessToken.length > 0 &&
-		resolvedPublicStoreId.length > 0 &&
-		resolvedReturnUrl.length > 0
-
-	const updateField = useCallback(
-		<K extends keyof SessionFormValues>(key: K, value: SessionFormValues[K]) => {
-			setForm(previous => applySessionFormChange(previous, key, value))
-		},
-		[]
-	)
+	const locale = props.locale.trim() || DEFAULT_LOCALE
+	const shopperCountryCode = props.shopperCountryCode.trim()
 
 	useEffect(() => {
-		setForm(previous => ({
-			...previous,
-			accessToken: props.accessToken,
-			publicStoreId: props.publicStoreId,
-			returnUrl: props.returnUrl,
-			...(props.consentMode !== undefined ? { consentMode: props.consentMode } : {}),
-		}))
-	}, [props.accessToken, props.publicStoreId, props.returnUrl, props.consentMode])
-
-	const resetSession = useCallback(() => {
-		suppressSubmitRef.current = true
-		sessionRequestIdRef.current += 1
-		setSession(null)
-		setSubmitError(null)
-		setStatus('idle')
-		props.onSessionCancelled?.()
-		window.setTimeout(() => {
-			suppressSubmitRef.current = false
-		}, 250)
-	}, [props.onSessionCancelled])
-
-	const submit = useCallback(async () => {
-		if (suppressSubmitRef.current) {
+		if (createSessionKey === 0) {
+			lastProcessedKeyRef.current = 0
+			requestIdRef.current += 1
+			setSession(null)
+			setSubmitError(null)
+			setStatus('idle')
+			if (hadSessionRef.current) {
+				hadSessionRef.current = false
+				propsRef.current.onSessionCancelled?.()
+			}
 			return
 		}
 
-		if (form.provider !== 'adyen') {
-			setSubmitError(getPbsMessages(locale).stripeUnavailable)
+		if (createSessionKey === lastProcessedKeyRef.current) {
+			return
+		}
+
+		lastProcessedKeyRef.current = createSessionKey
+		const current = propsRef.current
+		const messages = getPbsMessages(current.locale)
+		const fieldError = firstSessionFieldError(validateSessionFields(current))
+		if (fieldError) {
+			hadSessionRef.current = false
+			setSession(null)
 			setStatus('error')
+			setSubmitError(fieldError)
+			current.onError?.(new Error(fieldError))
 			return
 		}
 
-		const nextErrors = validateSessionForm({
-			form,
-			accessToken: props.accessToken,
-			publicStoreId: props.publicStoreId,
-			returnUrl: props.returnUrl,
-			apiBaseUrlProp: props.apiBaseUrl,
-			locale,
-			lineItemsFromProps: props.lineItems,
-		})
-		setErrors(nextErrors)
-		if (hasSessionFormErrors(nextErrors)) {
-			setStatus('error')
-			setSubmitError(getPbsMessages(locale).fixFormErrors)
-			return
-		}
-
-		const requestId = sessionRequestIdRef.current + 1
-		sessionRequestIdRef.current = requestId
+		const requestId = requestIdRef.current + 1
+		requestIdRef.current = requestId
+		hadSessionRef.current = false
 		setStatus('submitting')
 		setSubmitError(null)
+		setSession(null)
 
-		try {
-			const body = formToSessionRequest(
-				{
-					...form,
-					publicStoreId: resolvedPublicStoreId,
-					returnUrl: resolvedReturnUrl,
-				},
-				{ lineItems: props.lineItems }
-			)
-			debugLog('Creating public session', {
-				apiBaseUrl: resolvedApiBaseUrl,
-				reference: body.reference,
-			})
-			const created = await createSession({
-				apiBaseUrl: resolvedApiBaseUrl,
-				accessToken: resolvedAccessToken,
-				body,
-			})
-			if (requestId !== sessionRequestIdRef.current) {
-				return
+		void (async () => {
+			try {
+				const body = toCreateSessionRequest(current)
+				debugLog('Creating public session', {
+					apiBaseUrl: current.apiBaseUrl?.trim() || DEFAULT_API_BASE_URL,
+					reference: body.reference,
+				})
+				const created = await createSession({
+					apiBaseUrl: current.apiBaseUrl?.trim() || DEFAULT_API_BASE_URL,
+					accessToken: current.accessToken.trim(),
+					body,
+				})
+				if (requestId !== requestIdRef.current) {
+					return
+				}
+				hadSessionRef.current = true
+				setSession(created)
+				setStatus('ready')
+				current.onSessionCreated?.(created)
+			} catch (error: unknown) {
+				if (requestId !== requestIdRef.current) {
+					return
+				}
+				const message = isPbsApiError(error)
+					? `${error.status}: ${error.message}`
+					: error instanceof Error
+						? error.message
+						: messages.sessionCreationFailed
+				debugLog('Session creation failed', { message })
+				hadSessionRef.current = false
+				setSubmitError(message)
+				setStatus('error')
+				current.onError?.(error instanceof Error ? error : new Error(message))
 			}
-			setSession(created)
-			setStatus('ready')
-			props.onSessionCreated?.(created)
-		} catch (error: unknown) {
-			if (requestId !== sessionRequestIdRef.current) {
-				return
-			}
-			const message = isPbsApiError(error)
-				? `${error.status}: ${error.message}`
-				: error instanceof Error
-					? error.message
-					: getPbsMessages(locale).sessionCreationFailed
-			debugLog('Session creation failed', { message })
-			setSubmitError(message)
-			setStatus('error')
-			props.onError?.(error instanceof Error ? error : new Error(message))
-		}
-	}, [
-		form,
-		props,
-		resolvedAccessToken,
-		resolvedApiBaseUrl,
-		resolvedPublicStoreId,
-		resolvedReturnUrl,
-		locale,
-	])
+		})()
+	}, [createSessionKey])
 
 	return useMemo(
 		() => ({
-			form,
-			errors,
 			status,
 			submitError,
 			session,
@@ -196,17 +132,9 @@ export function usePbsDropinFlow(props: PbsDropinProps): UsePbsDropinFlowResult 
 			resolvedPublicStoreId,
 			adyenEnvironment,
 			locale,
-			availableLocales,
-			showLanguageSelector,
-			currencyOptions,
-			canSubmit,
-			updateField,
-			submit,
-			resetSession,
+			shopperCountryCode,
 		}),
 		[
-			form,
-			errors,
 			status,
 			submitError,
 			session,
@@ -216,13 +144,7 @@ export function usePbsDropinFlow(props: PbsDropinProps): UsePbsDropinFlowResult 
 			resolvedPublicStoreId,
 			adyenEnvironment,
 			locale,
-			availableLocales,
-			showLanguageSelector,
-			currencyOptions,
-			canSubmit,
-			updateField,
-			submit,
-			resetSession,
+			shopperCountryCode,
 		]
 	)
 }

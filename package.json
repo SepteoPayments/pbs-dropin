@@ -1,8 +1,8 @@
 {
   "name": "pbs-dropin",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "type": "module",
-  "description": "Septeo Payments public API drop-in (session form + Adyen widget)",
+  "description": "Septeo Payments public API Adyen drop-in shell",
   "license": "MIT",
   "author": "Septeo Payments",
   "repository": {
@@ -63,8 +63,5 @@
     "vite": "^8.2.1",
     "vitest": "^4.1.10"
   },
-  "dependencies": {
-    "@sankyu/react-circle-flags": "^1.6.7",
-    "react-country-flag": "^3.1.0"
-  }
+  "dependencies": {}
 }

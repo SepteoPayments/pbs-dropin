@@ -24,8 +24,8 @@ describe('isPbsUiLocale', () => {
 
 describe('getPbsMessages', () => {
 	it('returns French, English and Spanish chrome', () => {
-		expect(getPbsMessages('fr-FR').createSession).toBe('Créer la session')
-		expect(getPbsMessages('en-US').createSession).toBe('Create session')
-		expect(getPbsMessages('es-ES').createSession).toBe('Crear la sesión')
+		expect(getPbsMessages('fr-FR').creatingSession).toBe('Création de la session…')
+		expect(getPbsMessages('en-US').creatingSession).toBe('Creating session…')
+		expect(getPbsMessages('es-ES').creatingSession).toBe('Creando la sesión…')
 	})
 })

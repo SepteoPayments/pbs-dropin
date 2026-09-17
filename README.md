@@ -1,207 +1,163 @@
 # pbs-dropin
 
-> **English** — `npm install pbs-dropin` (and `@adyen/adyen-web` if you do not already have major 6). Then `import "pbs-dropin/styles"`. Required props: `accessToken`, `publicStoreId`, `returnUrl`. Visual overrides: `defaultTheme` + `theme` (`PbsDropinThemeOverrides`) + `className`. Jump to [Install](#install), [Usage](#usage), [Props](#props-pms-obligatoires--hybrides), [theming](#personnalisation-visuelle).
+> **English** — `npm install pbs-dropin` (and `@adyen/adyen-web` if you do not already have major 6). Then `import "pbs-dropin/styles"`. Pass session fields as props. Leave `createSessionKey` at `0` until the shopper should pay, then increment it. Jump to [Install](#install), [Usage](#usage), [Props](#props).
 
-Widget React pour l’API publique de session Septeo Payments et le Drop-in Adyen. Version `0.3.0`.
+React shell for the Septeo Payments public session API and the Adyen Drop-in. Version `0.4.0`.
+
+The package **does not** render a session form. The host (PMS or back-office) owns the UI. Adyen mounts **only after** `POST /api/public/v1/sessions` succeeds.
 
 ## Install
 
-`@adyen/adyen-web` ^6 est une **peer dependency** : le drop-in **pilote** le SDK Adyen, il ne le **remplace** pas et ne le bundle pas. Deux copies du SDK dans le même app cassent le Drop-in.
-
-- **Toujours** une dépendance du projet PMS (déclarée peer de `pbs-dropin`).
-- Si le PMS **n’a pas** déjà `@adyen/adyen-web` :
+`@adyen/adyen-web` ^6 is a **peer dependency**. Always one copy in the PMS app.
 
 ```bash
 npm install pbs-dropin @adyen/adyen-web
 ```
 
-- S’il **l’a déjà** (même majeur 6) : `npm install pbs-dropin` suffit ; npm réutilise le paquet existant. Ne pas installer une deuxième copie.
+If the app already has `@adyen/adyen-web` major 6: `npm install pbs-dropin` is enough.
 
-Autres peers : `react` (>=18), `react-dom` (>=18).
-
-Importer les styles du package **avant** le CSS hôte si vous surchargez des classes :
+Other peers: `react` (>=18), `react-dom` (>=18).
 
 ```tsx
 import { PbsDropin } from "pbs-dropin";
 import "pbs-dropin/styles";
 ```
 
-Le widget charge Adyen Web 6 en mode **auto** (`@adyen/adyen-web/auto`) : tous les moyens de paiement renvoyés par Adyen sur la session sont affichés. Ne pas passer `paymentMethodComponents`.
+The widget fills **100% of the width** of its parent. Put `PbsDropin` in a container you size and style (`width`, `max-width`, grid column, …).
+
+```tsx
+<div style={{ width: "100%", maxWidth: 480 }}>
+  <PbsDropin ... />
+</div>
+```
+
+The widget loads Adyen Web 6 in **auto** mode. Do not pass `paymentMethodComponents`.
+
+## When the POST runs
+
+`createSessionKey` (number, default `0`):
+
+- `0` — idle empty shell. **No** POST (do not create a session just because checkout is mounted).
+- Increment (`1`, `2`, …) when the host wants to pay — typically a PMS **Pay** click. The hook POSTs with the **current** props.
+- Success — Adyen mounts in the same container.
+- Error — message in the container, no Adyen.
+- Retry or cancel — increment again, or set the key back to `0` to empty the shell (`onSessionCancelled` if a session was showing).
+
+The package does **not** auto-create a session on mount.
 
 ## Usage
 
 ```tsx
+import { useState } from "react";
 import { PbsDropin } from "pbs-dropin";
 import "pbs-dropin/styles";
 
 export function Checkout() {
+  const [createSessionKey, setCreateSessionKey] = useState(0);
+
   return (
-    <PbsDropin
-      accessToken={hydraAccessToken}
-      publicStoreId={publicStoreId}
-      returnUrl="https://votre-pms.fr/retour"
-      apiBaseUrl="https://septeo-payments-public-api-sandbox.septeo.fr"
-      adyenClientKey="test_…"
-      adyenEnvironment="test"
-      locale="fr-FR"
-      consentMode="ASK_FOR_CONSENT"
-      defaultTheme="azur"
-      theme={{
-        formBackground: "#f8fafc",
-        fieldBackground: "#ffffff",
-      }}
-      className="pms-checkout"
-      lineItems={[
-        {
-          id: "SKU-1",
-          description: "Massage 60 min",
-          quantity: 1,
-          amountIncludingTax: 10000,
-        },
-      ]}
-      onSessionCreated={(session) => {
-        console.info("session créée", session.sessionId);
-      }}
-      onPaymentCompleted={({ resultCode }) => {
-        console.info("resultCode Adyen", resultCode);
-      }}
-      onSessionCancelled={() => {
-        console.info("session annulée");
-      }}
-      onError={(error) => {
-        console.error(error);
-      }}
-    />
+    <>
+      <button type="button" onClick={() => setCreateSessionKey((key) => key + 1)}>
+        Payer
+      </button>
+      <div style={{ width: "100%", maxWidth: 480 }}>
+        <PbsDropin
+          createSessionKey={createSessionKey}
+          accessToken={hydraAccessToken}
+          publicStoreId={publicStoreId}
+          returnUrl="https://votre-pms.fr/retour"
+          apiBaseUrl="https://septeo-payments-public-api-sandbox.septeo.fr"
+          adyenClientKey="test_…"
+          adyenEnvironment="test"
+          locale="fr-FR"
+          amount="10"
+          currency="EUR"
+          reference="CMD-2026-0001"
+          shopperCountryCode="FR"
+          captureMode="IMMEDIATE"
+          captureDelayHours=""
+          preAuth={false}
+          moto={false}
+          tokenizationEnabled={false}
+          shopperReference=""
+          recurringModel="CARD_ON_FILE"
+          consentMode="ASK_FOR_CONSENT"
+          lineItems={[
+            {
+              id: "SKU-1",
+              description: "Massage 60 min",
+              quantity: 1,
+              amountIncludingTax: 10000,
+            },
+          ]}
+          onSessionCreated={(session) => {
+            console.info("session créée", session.sessionId);
+          }}
+          onPaymentCompleted={({ resultCode }) => {
+            console.info("resultCode Adyen", resultCode);
+          }}
+          onError={(error) => {
+            console.error(error);
+          }}
+        />
+      </div>
+    </>
   );
 }
 ```
 
-`amountIncludingTax: 10000` = 100,00 € TTC.
+`amount` is in **major** units (`10` = 10,00 €). The API receives **minor** units (`1000`). `amountIncludingTax` on `lineItems` is already minor units (`10000` = 100,00 € TTC).
 
-Le PMS fournit en props le jeton, l’identifiant de boutique et l’URL de retour. **Ces trois valeurs n’apparaissent jamais dans le formulaire.**
+Hydra / SSO is configured in Septeo Payments back-office and in the public API Swagger. This README does not copy the auth flow.
 
-L’authentification Hydra / SSO (obtention du jeton) se configure dans le back-office Septeo Payments et dans le Swagger de l’API publique. Ce README ne recopie pas le flux d’auth.
+## Props
 
-## Props PMS (obligatoires / hybrides)
+The package **does not** render a form and **does not** block payment if a prop is missing: incrementing `createSessionKey` runs `POST /sessions`. If the body is incomplete, the API (or client validation) returns an error **in the shell**. The host must supply a valid payload.
 
-| Prop | Obligatoire | Comportement |
-| --- | --- | --- |
-| `accessToken` | oui | Bearer pour `POST /api/public/v1/sessions`. Jamais affiché. |
-| `publicStoreId` | oui | Boutique publique envoyée dans le body. Jamais affichée. |
-| `returnUrl` | oui | URL de retour envoyée dans le body. Jamais affichée. |
-| `apiBaseUrl` | non | Si fournie, le champ URL d’API est masqué. Sinon le formulaire propose `https://septeo-payments-public-api-sandbox.septeo.fr`. |
-| `adyenClientKey` | non | Si fournie, le champ clé client Adyen est masqué. Sinon l’opérateur la saisit (requise pour monter le widget). |
-| `adyenEnvironment` | non | `"test"` (défaut) ou `"live"`. |
-| `locales` | non | Langues du sélecteur compact (BCP 47, ex. `fr-FR`). Une seule langue masque le sélecteur. Défaut : `fr-FR`, `en-US`, `es-ES`. |
-| `locale` | non | Langue au lancement (formulaire + Adyen). Défaut `fr-FR` si présente dans `locales`. |
-| `currencies` | non | Devises du select. Vide / omis → `EUR` uniquement. |
-| `consentMode` | non | `ASK_FOR_CONSENT` \| `FORCED`. Si la prop est passée, le radio disparaît du formulaire. |
-| `lineItems` | non | Panier réel. Voir [lineItems et Klarna](#lineitems-et-klarna--bnpl). |
-| `adyenTranslations` | non | Surcharges `translations` du Drop-in Adyen. |
-| `onSessionCreated` | non | Session publique créée (`CreateSessionResponse`). |
-| `onPaymentCompleted` | non | Résultat Adyen `{ resultCode }`. **Pas** la source de vérité — voir [Après le paiement](#après-le-paiement). |
-| `onSessionCancelled` | non | Clic **Annuler la session** (reset local, pas de second `createSession`). |
-| `onError` | non | Erreur de session ou de montage Adyen. |
-| `showThemeSwitcher` | non | Défaut `false`. À laisser `false` en prod (le switcher sert au BO / à la revue). |
-| `defaultTheme` | non | Palette au premier rendu. Défaut **`azur`**. Valeurs : `azur`, `bleu` (libellé « Azur orangé »), `blanc`, `ether`. |
-| `theme` | non | **Surcharges visuelles** (`PbsDropinThemeOverrides`, type exporté). Noms camelCase → variables CSS internes. Voir [Personnalisation visuelle](#personnalisation-visuelle). |
-| `className` | non | Classe additionnelle sur la racine, fusionnée avec `pbs-dropin`. CSS hôte chargé **après** `pbs-dropin/styles` gagne. |
-| `style` | non | Échappatoire : styles (et `--c-*`) appliqués **après** `theme`. |
+### Required to create a session (`POST /sessions`)
 
-## Personnalisation visuelle
-
-Le PMS **peut** (et c’est l’API prévue) adapter les couleurs sans toucher aux `--c-*` :
-
-1. **`defaultTheme`** — palette de départ (`azur` | `bleu` | `blanc` | `ether`).
-2. **`theme`** — objet `PbsDropinThemeOverrides` (exporté par `pbs-dropin`) : tokens camelCase appliqués par-dessus la palette.
-3. **`className`** — classes CSS du PMS sur la racine.
-4. **`style`** — échappatoire (variables CSS supplémentaires).
-
-En production, ne **pas** passer `showThemeSwitcher`.
-
-Ordre d’application : **vars du thème** → **`theme`** → **`style`**.
-
-`--c-form-bg` et les autres `--c-*` ne sont **pas** des props React (`--` = variable CSS, `c` = token interne). Le PMS ne les tape pas : il passe `theme.formBackground`, `theme.fieldBackground`, etc.
-
-### Thèmes
-
-| `defaultTheme` | Rendu |
+| Prop | Notes |
 | --- | --- |
-| `azur` | Défaut. Carte claire, accents bleus. |
-| `bleu` | Même base qu’Azur, accents orangés (textes, focus, cases). |
-| `blanc` | Version sobre, gris très clairs, accent indigo. |
-| `ether` | Carte transparente + flou. Champs en noir 3 %, sélection 7 %. |
+| `accessToken` | Bearer Hydra. |
+| `publicStoreId` | Public store id. |
+| `returnUrl` | Shopper return URL. |
+| `amount` | Major units, string (`"10"` → API `1000`). |
+| `currency` | ISO (e.g. `EUR`). |
+| `reference` | Merchant reference. |
+| `shopperCountryCode` | ISO country (Adyen filters methods; required for Klarna / BNPL). |
+| `captureMode` | `IMMEDIATE` \| `DELAYED` \| `MANUAL`. |
 
-### `className`
+### Required in some cases
 
-```tsx
-<PbsDropin className="pms-checkout" ... />
-```
-
-La racine a `pbs-dropin pms-checkout`. Chargez le CSS hôte **après** `pbs-dropin/styles` pour gagner sur les classes.
-
-### `theme` (`PbsDropinThemeOverrides`)
-
-Type exporté depuis `pbs-dropin`.
-
-| Prop | Variable interne | Rôle |
-| --- | --- | --- |
-| `formBackground` | `--c-form-bg` | Fond de la carte |
-| `fieldBackground` | `--c-ibg` | Inputs clairs |
-| `controlBackground` | `--c-surface2` | Capture, cases (un cran plus foncé) |
-| `selectedBackground` | `--c-seg-active` | Segment sélectionné |
-| `accentBar` | `--c-accent-bar` | Barre du haut (`"none"` pour la masquer) |
-| `accentBarHeight` | `--c-accent-bar-h` | Hauteur de barre (`"0px"` pour la masquer) |
-| `border` | `--c-border` | Bordure |
-| `text` | `--c-text` | Texte |
-| `button` | `--c-btn` | Bouton principal |
-
-```tsx
-<PbsDropin
-  theme={{
-    formBackground: "#f8fafc",
-    fieldBackground: "#ffffff",
-    accentBar: "none",
-    accentBarHeight: "0px",
-  }}
-  ...
-/>
-```
-
-Pas de prop `<style>`. Pour un token non listé, passez la variable dans `style` :
-
-```tsx
-<PbsDropin style={{ ["--c-muted" as string]: "#64748b" }} ... />
-```
-
-## Champs du formulaire
-
-Ordre à l’écran :
-
-1. Mode de capture  
-2. Options (pré-autorisation, MOTO, tokenisation)  
-3. Consentement tokenisation — seulement si tokenisation cochée **et** `consentMode` n’est pas une prop  
-4. Prestataire + référence (+ délai en heures si capture différée)  
-5. Référence acheteur + modèle de récurrence — seulement si tokenisation cochée  
-6. Montant + devise, pays, puis champs hybrides éventuels  
-
-Ce que l’opérateur / le testeur saisit (les props PMS restent hors écran) :
-
-| Champ | Notes |
+| Prop | When |
 | --- | --- |
-| Prestataire | **Adyen**, select **désactivé**. Stripe reste dans la liste mais injoignable. |
-| Montant | Unités **majeures** dans le formulaire (`10` = 10,00 €). L’API reçoit des **unités mineures** (`1000`). Sans tokenisation : montant **strictement positif**. Avec tokenisation cochée : `0` / `0,00` / `0.00` autorisé → API `amount.value: 0`. Négatif ou mal formé : refusé. |
-| Devise | Selon `currencies`. |
-| Référence | Référence métier (ex. `CMD-2026-0001`). |
-| Pays de l’acheteur | `shopperCountryCode` (ISO). Requis : Adyen filtre les moyens (SEPA, Klarna, …). |
-| Mode de capture | Immédiat / Différé / Manuel. Défaut drop-in : **Immédiat**. |
-| Délai en heures | Visible si capture **Différé** (`delayHours`). |
-| Pré-autorisation | Uniquement avec **Manuel**. |
-| MOTO | Encaissement agent (téléphone / courrier). |
-| Tokenisation | Si cochée : `shopperReference` + modèle de récurrence + consentement (sauf si `consentMode` est une prop). **0,00 € autorisé uniquement si cette case est cochée.** |
-| URL d’API / clé Adyen | Uniquement si les props hybrides correspondantes sont omises. |
+| `captureDelayHours` | `captureMode === "DELAYED"` (hours, string). |
+| `shopperReference` | `tokenizationEnabled === true`. |
+| `recurringModel` | `tokenizationEnabled === true` (`SUBSCRIPTION` \| `CARD_ON_FILE` \| `UNSCHEDULED`). |
+| `consentMode` | Sent when tokenisation is on (`ASK_FOR_CONSENT` \| `FORCED`). |
+| `adyenClientKey` | After a successful POST, to **mount** Adyen Drop-in. Without it the session can exist but the widget cannot render. |
+| `lineItems` | Klarna / BNPL: non-empty basket **and** an EU `shopperCountryCode`. |
 
-Une session ouverte grise **tout** le formulaire (pas seulement le prestataire). **Annuler la session** appelle `onSessionCancelled` et ré-active les champs.
+### Recommended / optional
+
+| Prop | Default / behaviour |
+| --- | --- |
+| `createSessionKey` | `0` idle, no POST. Increment to pay. |
+| `locale` | Adyen UI locale (e.g. `fr-FR`). |
+| `preAuth` | `true` only with `MANUAL`. |
+| `moto` | Agent collection. |
+| `tokenizationEnabled` | When `false`, `tokenization` is `null` on the body. |
+| `apiBaseUrl` | Sandbox public API if omitted. |
+| `adyenEnvironment` | `"test"` (default) or `"live"`. |
+| `adyenTranslations` | Adyen Drop-in `translations`. |
+| `className` | Extra class on the root (`pbs-dropin`). |
+| `onSessionCreated` | Public session created. |
+| `onPaymentCompleted` | Adyen `{ resultCode }`. Not the source of truth — see [Après le paiement](#après-le-paiement). |
+| `onPaymentFailed` | Adyen / mount failure. |
+| `onSessionCancelled` | Host set `createSessionKey` back to `0` after a session. |
+| `onError` | Session or Adyen error. |
+
+You can also import `toCreateSessionRequest` to preview the JSON body in the host UI.
 
 ## Capture et pré-autorisation
 
@@ -214,22 +170,16 @@ Les montants envoyés à l’API sont toujours en **unités mineures** : 10,00 �
 | Autoriser maintenant, capturer / annuler / ajuster plus tard | `MANUAL` | `false` |
 | Caution / pré-auth (hôtel, location) | `MANUAL` | `true` |
 
-Détail des modes :
-
-- **IMMEDIATE** — encaissement tout de suite. Ensuite surtout **remboursement**.
-- **DELAYED** + `delayHours` — capture automatique plus tard. **Annulation** possible avant la capture auto, puis remboursement après.
-- **MANUAL** — autoriser maintenant ; ensuite capturer (totale / partielle), annuler (avant capture), rembourser (après), ajuster le montant.
-- **Pré-auth** — uniquement avec **MANUAL** (hôtel / caution). Cocher la pré-auth **force Manuel** ; Immédiat ou Différé **décoche** la pré-auth. MANUAL **sans** pré-auth reste valide. Avec pré-auth, on peut aussi **prolonger** la validité de la caution.
-
-Règle UI du drop-in : *« La pré-autorisation n’est documentée qu’avec la capture manuelle. Cocher la pré-autorisation bascule la capture en Manuel ; Immédiat ou Différé décoche la pré-autorisation. »*
+- **IMMEDIATE** — encaissement tout de suite.
+- **DELAYED** + `delayHours` — capture automatique plus tard.
+- **MANUAL** — autoriser maintenant ; ensuite capturer, annuler, rembourser, ajuster.
+- **Pré-auth** — uniquement avec **MANUAL**. Cocher la pré-auth **force Manuel** côté hôte ; Immédiat ou Différé **décoche** la pré-auth.
 
 ## MOTO
 
-`moto=true` pour un encaissement par un agent (téléphone / courrier). Compatible avec les trois modes de capture. Ce n’est pas une pré-autorisation.
+`moto=true` pour un encaissement par un agent (téléphone / courrier). Compatible avec les trois modes de capture.
 
 ## Tokenisation
-
-Pour enregistrer un moyen de paiement, envoyer :
 
 ```json
 {
@@ -241,45 +191,37 @@ Pour enregistrer un moyen de paiement, envoyer :
 
 | `recurringModel` | Usage typique |
 | --- | --- |
-| `SUBSCRIPTION` | Abonnement (carte enregistrée). |
+| `SUBSCRIPTION` | Abonnement. |
 | `CARD_ON_FILE` | Carte à la demande. |
-| `UNSCHEDULED` | Débit marchand irrégulier (ex. no-show). |
+| `UNSCHEDULED` | Débit marchand irrégulier. |
 
-`consentMode` :
+- **`ASK_FOR_CONSENT`** — case Adyen ; le client peut refuser.
+- **`FORCED`** — enregistrement imposé.
 
-- **`ASK_FOR_CONSENT`** — le Drop-in Adyen affiche une case ; le client peut refuser l’enregistrement. **À préférer pour les réseaux cartes.**
-- **`FORCED`** — enregistrement imposé, sans case (mandat métier). En SEPA, le texte du mandat reste affiché quoi qu’il arrive.
-
-Si la prop `consentMode` est passée, le radio disparaît du formulaire et cette valeur est envoyée. Sinon le formulaire propose le choix (défaut `ASK_FOR_CONSENT`).
-
-Montant **0,00 €** : autorisé **uniquement** si la tokenisation est cochée. L’API reçoit alors `amount.value: 0` (unités mineures). Sans tokenisation, le montant doit rester strictement positif.
+Montant **0,00 €** : autorisé **uniquement** si la tokenisation est activée.
 
 ## `lineItems` et Klarna / BNPL
 
-Il n’y a **pas de checkbox Klarna** dans le drop-in. Le PMS passe le **panier réel** via `lineItems`.
+There is **no** Klarna checkbox in the package. The host passes the real basket via `lineItems`.
 
-Adyen n’offre Klarna (et autres BNPL) que si **les deux** sont présents :
+Adyen offers Klarna (and other BNPL) only if:
 
-- `lineItems` non vides ;
-- `shopperCountryCode` (pays **UE** pour Klarna) ;
-- et Klarna **activé** sur la boutique Adyen.
+- `lineItems` is non-empty;
+- `shopperCountryCode` is an **EU** country for Klarna;
+- Klarna is **enabled** on the Adyen store.
 
-`pbs-dropin` monte déjà `@adyen/adyen-web/auto` : **ne pas importer `Klarna`**. Le moyen apparaît tout seul si Adyen le renvoie sur la session.
+Do **not** import `Klarna`. The method appears if Adyen returns it on the session.
 
-Forme `CreateSessionLineItem` :
-
-| Champ | Type | Notes |
+| Field | Type | Notes |
 | --- | --- | --- |
-| `id` | `string?` | SKU / identifiant ligne. |
-| `description` | `string` | Libellé. |
-| `quantity` | `number` | Quantité. |
-| `amountIncludingTax` | `number` | Montant TTC en **unités mineures**. |
+| `id` | `string?` | SKU. |
+| `description` | `string` | Label. |
+| `quantity` | `number` | Quantity. |
+| `amountIncludingTax` | `number` | TTC in **minor** units. |
 
-Le contrat session public actuel **n’envoie pas** l’email, le nom ni le téléphone de l’acheteur (la documentation Adyen / Klarna les recommande). Le widget Adyen peut les collecter à l’écran ; un **refus Klarna reste possible** si Adyen les exige côté session.
+## Payment methods
 
-## Moyens de paiement affichés
-
-Mode **auto** : tout ce qui est activé sur la boutique Adyen et que la session autorise (cartes, SEPA, ANCV, wallets, Klarna si panier + pays UE).
+**Auto** mode: whatever is enabled on the Adyen store and allowed by the session.
 
 <img src="https://raw.githubusercontent.com/SepteoPayments/pbs-dropin/main/docs/icons/visa.svg" alt="Visa" height="22" />
 <img src="https://raw.githubusercontent.com/SepteoPayments/pbs-dropin/main/docs/icons/mastercard.svg" alt="Mastercard" height="22" />
@@ -289,50 +231,37 @@ Mode **auto** : tout ce qui est activé sur la boutique Adyen et que la session 
 <img src="https://raw.githubusercontent.com/SepteoPayments/pbs-dropin/main/docs/icons/google-pay.svg" alt="Google Pay" height="22" />
 <img src="https://raw.githubusercontent.com/SepteoPayments/pbs-dropin/main/docs/icons/klarna.svg" alt="Klarna" height="22" />
 
-Ne pas passer `paymentMethodComponents` : une allow-list masquerait SEPA, ANCV, les wallets, Klarna, etc.
-
-**Stripe** n’est pas disponible dans cette version (option visible, select figé sur Adyen).
-
-## Rôle
-
-`PbsDropin` affiche :
-
-1. un **formulaire de session** (montant, devise, référence, pays, capture, options) ;
-2. le **widget Adyen** une fois la session créée.
+## Flow
 
 ```mermaid
 flowchart LR
-  pms[PMS serveur]
+  host[Host PMS or BO]
   api[API publique POST sessions]
   dropin[PbsDropin]
   adyen[Adyen Drop-in auto]
   wh[Webhook AUTHORISATION]
-  pms -->|"accessToken publicStoreId returnUrl lineItems"| dropin
+  host -->|"props + createSessionKey"| dropin
   dropin --> api
   api --> dropin
   dropin --> adyen
   adyen --> wh
-  wh --> pms
+  wh --> host
 ```
 
 ## Après le paiement
 
-`onPaymentCompleted` indique seulement le `resultCode` Adyen à l’écran. **La confirmation métier passe par le webhook** (ex. `AUTHORISATION`) côté serveur PMS.
+`onPaymentCompleted` only shows the Adyen `resultCode`. **Business confirmation is the webhook** (e.g. `AUTHORISATION`) on the PMS server.
 
-Les opérations suivantes (capturer, rembourser, annuler, ajuster, prolonger une caution) s’appuient sur le **`pspReference`**, reçu via le webhook ou visible dans l’Adyen Customer Area.
+Later operations use the **`pspReference`** from the webhook or the Adyen Customer Area.
 
 ## Playground
-
-Dans le dépôt `pbs-dropin` (localhost, sans le back-office) :
 
 ```bash
 npm install
 npm run dev
 ```
 
-Ouvre le playground Vite. Utile pour relire le formulaire et le widget ; le PMS de prod continue de passer les props obligatoires depuis son front.
-
-## Scripts package
+## Scripts
 
 ```bash
 npm test
