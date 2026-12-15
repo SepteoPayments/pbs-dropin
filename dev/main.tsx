@@ -1,67 +1,118 @@
-import { StrictMode, useState } from 'react'
+import { StrictMode, useMemo, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { PbsDropin } from '../src/index'
-import { DEFAULT_API_BASE_URL } from '../src/constants/defaults'
 
 const rootElement = document.getElementById('root')
 if (!rootElement) {
 	throw new Error('Root element #root is missing')
 }
 
+const SAMPLE_SESSION = JSON.stringify(
+	{
+		id: 'CS_PLAYGROUND',
+		sessionData: 'replace-with-sessionData',
+		clientKey: 'test_…',
+		environment: 'test',
+	},
+	null,
+	2
+)
+
+type SandboxSessionFile = {
+	pspProvider?: string
+	clientSession?: unknown
+}
+
 function Playground() {
-	const [accessToken, setAccessToken] = useState('')
-	const [publicStoreId, setPublicStoreId] = useState('')
-	const [returnUrl, setReturnUrl] = useState('https://exemple.fr/retour')
-	const [adyenClientKey, setAdyenClientKey] = useState('')
-	const [createSessionKey, setCreateSessionKey] = useState(0)
+	const [clientSession, setClientSession] = useState(SAMPLE_SESSION)
+	const [pspProvider, setPspProvider] = useState('adyen')
+	const [mounted, setMounted] = useState(false)
+	const [loadMessage, setLoadMessage] = useState<string | null>(null)
+
+	const session = useMemo(
+		() => ({
+			clientSession: clientSession.trim(),
+			pspProvider: pspProvider.trim(),
+		}),
+		[clientSession, pspProvider]
+	)
+
+	async function loadSandboxFile() {
+		setLoadMessage(null)
+		setMounted(false)
+		try {
+			const res = await fetch(`/dev/sandbox-session.json?t=${Date.now()}`)
+			if (!res.ok) {
+				setLoadMessage(
+					'Fichier manquant. Lance: node scripts/fetch-sandbox-session.mjs'
+				)
+				return
+			}
+			const data = (await res.json()) as SandboxSessionFile
+			if (!data.clientSession) {
+				setLoadMessage('sandbox-session.json sans clientSession')
+				return
+			}
+			setClientSession(JSON.stringify(data.clientSession, null, 2))
+			if (typeof data.pspProvider === 'string' && data.pspProvider.trim() !== '') {
+				setPspProvider(data.pspProvider)
+			}
+			setLoadMessage('Session sandbox chargée — clique Monter le drop-in')
+		} catch (error) {
+			setLoadMessage(error instanceof Error ? error.message : 'Chargement impossible')
+		}
+	}
 
 	return (
-		<main style={{ padding: '24px' }}>
-			<h1>pbs-dropin playground</h1>
-			<p>Collez un access_token Postman, renseignez publicStoreId, puis incrémentez createSessionKey.</p>
-			<label>
-				Jeton d’accès
-				<textarea value={accessToken} onChange={event => setAccessToken(event.target.value)} />
+		<main style={{ padding: '24px', maxWidth: 640 }}>
+			<h1>pbs-dropin playground (1.0.0)</h1>
+			<p>
+				Collez le <code>clientSession</code> (JSON) et le <code>pspProvider</code> après{' '}
+				<code>POST /sessions</code> (serveur). Ou charge le fichier généré depuis sandbox.
+			</p>
+			<div style={{ marginBottom: 12, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+				<button type='button' onClick={() => void loadSandboxFile()}>
+					Charger session sandbox
+				</button>
+				{loadMessage && <span style={{ alignSelf: 'center' }}>{loadMessage}</span>}
+			</div>
+			<label style={{ display: 'block', marginBottom: 12 }}>
+				pspProvider
+				<input
+					value={pspProvider}
+					onChange={event => setPspProvider(event.target.value)}
+					style={{ display: 'block', width: '100%' }}
+				/>
 			</label>
-			<label>
-				Identifiant de boutique
-				<input value={publicStoreId} onChange={event => setPublicStoreId(event.target.value)} />
+			<label style={{ display: 'block', marginBottom: 12 }}>
+				clientSession (JSON)
+				<textarea
+					value={clientSession}
+					onChange={event => setClientSession(event.target.value)}
+					rows={12}
+					style={{ display: 'block', width: '100%', fontFamily: 'monospace' }}
+				/>
 			</label>
-			<label>
-				URL de retour
-				<input value={returnUrl} onChange={event => setReturnUrl(event.target.value)} />
-			</label>
-			<label>
-				Clé client Adyen
-				<input value={adyenClientKey} onChange={event => setAdyenClientKey(event.target.value)} />
-			</label>
-			<button type='button' onClick={() => setCreateSessionKey(key => key + 1)}>
-				Créer la session
+			<button type='button' onClick={() => setMounted(true)}>
+				Monter le drop-in
 			</button>
-			<button type='button' onClick={() => setCreateSessionKey(0)}>
+			<button type='button' onClick={() => setMounted(false)} style={{ marginLeft: 8 }}>
 				Vider
 			</button>
-			<PbsDropin
-				createSessionKey={createSessionKey}
-				accessToken={accessToken}
-				publicStoreId={publicStoreId}
-				returnUrl={returnUrl}
-				apiBaseUrl={DEFAULT_API_BASE_URL}
-				adyenClientKey={adyenClientKey || 'test'}
-				amount='10'
-				currency='EUR'
-				reference='test-session-001'
-				shopperCountryCode='FR'
-				captureMode='IMMEDIATE'
-				captureDelayHours=''
-				preAuth={false}
-				moto={false}
-				tokenizationEnabled={false}
-				shopperReference=''
-				recurringModel='CARD_ON_FILE'
-				consentMode='ASK_FOR_CONSENT'
-				locale='fr-FR'
-			/>
+			{mounted && (
+				<div style={{ marginTop: 24 }}>
+					<PbsDropin
+						session={session}
+						locale='fr-FR'
+						onPaymentCompleted={({ status }) => {
+							console.info('payment completed', status)
+						}}
+						onError={error => {
+							console.error(error.code, error.message)
+						}}
+					/>
+				</div>
+			)}
 		</main>
 	)
 }

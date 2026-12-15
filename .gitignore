@@ -5,3 +5,4 @@ coverage
 *.tsbuildinfo
 .env
 *.tgz
+dev/sandbox-session.json

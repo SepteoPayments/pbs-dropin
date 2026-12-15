@@ -1,9 +1,12 @@
-export type PaymentProvider = 'adyen' | 'stripe'
-
-export type CaptureMode = 'IMMEDIATE' | 'DELAYED' | 'MANUAL'
-
-export type RecurringModel = 'SUBSCRIPTION' | 'CARD_ON_FILE' | 'UNSCHEDULED'
-
-export type ConsentMode = 'ASK_FOR_CONSENT' | 'FORCED'
+export type PspProvider = 'adyen' | 'stripe' | 'lyra'
 
 export type AdyenEnvironment = 'test' | 'live'
+
+export type PaymentStatus = 'AUTHORISED' | 'PENDING' | 'REFUSED' | 'CANCELLED'
+
+export type PbsErrorCode =
+	| 'INVALID_SESSION'
+	| 'UNKNOWN_PSP'
+	| 'SDK_NOT_INSTALLED'
+	| 'MOUNT_FAILED'
+	| 'PAYMENT_ERROR'

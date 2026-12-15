@@ -1,8 +1,8 @@
 {
   "name": "pbs-dropin",
-  "version": "0.4.0",
+  "version": "1.0.0",
   "type": "module",
-  "description": "Septeo Payments public API Adyen drop-in shell",
+  "description": "Septeo Payments drop-in: mount Adyen from a server-created public session",
   "license": "MIT",
   "author": "Septeo Payments",
   "repository": {
@@ -36,12 +36,13 @@
     "access": "public"
   },
   "scripts": {
-    "dev": "vite",
+    "dev": "vite --port 5174",
+    "session:sandbox": "node scripts/fetch-sandbox-session.mjs",
     "build": "vite build && tsc -p tsconfig.build.json && mkdir -p dist/styles && cp src/styles/pbs-dropin.css dist/styles/pbs-dropin.css",
     "test": "vitest run",
     "test:watch": "vitest",
     "type-check": "tsc --noEmit -p tsconfig.json",
-    "prepublishOnly": "npm run type-check && npm test && npm run build"
+    "prepublishOnly": "npm run type-check  && npm test && npm run build"
   },
   "peerDependencies": {
     "@adyen/adyen-web": "^6.0.0",
