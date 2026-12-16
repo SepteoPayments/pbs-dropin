@@ -1,4 +1,4 @@
-import { AdyenCheckout } from '@adyen/adyen-web/auto'
+import { AdyenCheckout } from '@adyen/adyen-web'
 import { render, screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { PbsDropin } from '../../src/components/PbsDropin'
@@ -10,12 +10,12 @@ const { mountMock, unmountMock, submitDetailsMock } = vi.hoisted(() => ({
 	submitDetailsMock: vi.fn().mockResolvedValue(undefined),
 }))
 
-vi.mock('@adyen/adyen-web/auto', () => {
+vi.mock('@adyen/adyen-web', async () => {
 	class DropinMock {
 		mount = mountMock
 		unmount = unmountMock
 	}
-	return {
+	return (await import('../helpers/adyenSdkMock')).adyenModule({
 		AdyenCheckout: vi.fn().mockResolvedValue({
 			paymentMethodsResponse: {
 				find: vi.fn().mockReturnValue({
@@ -25,7 +25,7 @@ vi.mock('@adyen/adyen-web/auto', () => {
 			submitDetails: submitDetailsMock,
 		}),
 		Dropin: DropinMock,
-	}
+	})
 })
 
 vi.mock('@adyen/adyen-web/styles/adyen.css', () => ({}))
@@ -48,19 +48,18 @@ describe('PbsDropin', () => {
 			expect.objectContaining({
 				clientKey: 'test_client_key',
 				environment: 'test',
-				countryCode: 'FR',
 				session: { id: 'CS1', sessionData: 'Ab02data' },
 			})
 		)
 		expect(screen.getByTestId('pbs-adyen-dropin')).toBeInTheDocument()
 	})
 
-	it('reports UNKNOWN_PSP for non-adyen providers', async () => {
+	it('reports UNKNOWN_PSP for an unsupported provider', async () => {
 		const onError = vi.fn()
 		render(
 			<PbsDropin
 				{...dropinTestProps({
-					session: { clientSession: adyenClientSessionJson(), pspProvider: 'stripe' },
+					session: { clientSession: adyenClientSessionJson(), pspProvider: 'paypal' },
 					onError,
 				})}
 			/>

@@ -8,5 +8,12 @@ export default defineConfig({
 		globals: false,
 		setupFiles: ['./vitest.setup.ts'],
 		include: ['tests/**/*.test.ts', 'tests/**/*.test.tsx'],
+		coverage: {
+			provider: 'v8',
+			include: ['src/**'],
+			reporter: ['text-summary'],
+			// seuils un peu sous le niveau atteint en 1.1.0 : une baisse nette fait échouer la suite
+			thresholds: { statements: 90, branches: 82, functions: 95, lines: 90 },
+		},
 	},
 })

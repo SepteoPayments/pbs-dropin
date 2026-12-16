@@ -21,4 +21,19 @@ export interface AdyenClientSession {
 	googlePay?: AdyenGooglePayConfig
 }
 
-export type SupportedPspProvider = Extract<PspProvider, 'adyen'>
+// champs du clientSession Stripe
+export interface StripeClientSession {
+	publishableKey: string
+	clientSecret: string
+	returnUrl: string
+	stripeAccount?: string
+}
+
+// champs du clientSession Lyra
+export interface LyraClientSession {
+	endpoint: string
+	publicKey: string
+	formToken: string
+}
+
+export type SupportedPspProvider = PspProvider
