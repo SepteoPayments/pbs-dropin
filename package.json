@@ -1,8 +1,8 @@
 {
   "name": "pbs-dropin",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "type": "module",
-  "description": "Septeo Payments drop-in: mount Adyen from a server-created public session",
+  "description": "Septeo Payments payment component: mounts the Adyen, Stripe or Lyra form of a server-created public session",
   "license": "MIT",
   "author": "Septeo Payments",
   "repository": {
@@ -13,20 +13,23 @@
     "url": "https://github.com/SepteoPayments/pbs-dropin/issues"
   },
   "homepage": "https://github.com/SepteoPayments/pbs-dropin#readme",
-  "main": "./dist/index.js",
+  "main": "./dist/index.cjs",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js",
+      "require": "./dist/index.cjs",
       "default": "./dist/index.js"
     },
-    "./styles": "./dist/pbs-dropin.css"
+    "./styles": "./dist/pbs-dropin.css",
+    "./package.json": "./package.json"
   },
   "files": [
     "dist",
     "README.md",
+    "CHANGELOG.md",
     "LICENSE"
   ],
   "sideEffects": [
@@ -38,25 +41,25 @@
   "scripts": {
     "dev": "vite --port 5174",
     "session:sandbox": "node scripts/fetch-sandbox-session.mjs",
-    "build": "vite build && tsc -p tsconfig.build.json && mkdir -p dist/styles && cp src/styles/pbs-dropin.css dist/styles/pbs-dropin.css",
-    "test": "vitest run",
+    "build": "vite build && tsc -p tsconfig.build.json && cp src/styles/pbs-dropin.css dist/pbs-dropin.css",
+    "test": "vitest run --coverage",
+    "test:consumers": "node scripts/check-consumers.mjs",
     "test:watch": "vitest",
     "type-check": "tsc --noEmit -p tsconfig.json",
     "prepublishOnly": "npm run type-check  && npm test && npm run build"
   },
   "peerDependencies": {
-    "@adyen/adyen-web": "^6.0.0",
     "react": ">=18",
     "react-dom": ">=18"
   },
   "devDependencies": {
-    "@adyen/adyen-web": "^6.42.0",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.0",
     "@testing-library/user-event": "^14.6.4",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.4",
     "@vitejs/plugin-react": "^6.0.5",
+    "@vitest/coverage-v8": "4.1.11",
     "jsdom": "^29.1.1",
     "react": "19.2.8",
     "react-dom": "19.2.8",
@@ -64,5 +67,9 @@
     "vite": "~8.2.6",
     "vitest": "^4.1.10"
   },
-  "dependencies": {}
+  "dependencies": {
+    "@adyen/adyen-web": "^6.44.0",
+    "@lyracom/embedded-form-glue": "^1.4.4",
+    "@stripe/stripe-js": "^10.5.1"
+  }
 }

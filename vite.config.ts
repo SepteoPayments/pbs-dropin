@@ -7,13 +7,16 @@ const externals = [
 	'react/jsx-runtime',
 	'react/jsx-dev-runtime',
 	'@adyen/adyen-web',
-	'react-country-flag',
-	'@sankyu/react-circle-flags',
+	'@stripe/stripe-js',
+	'@lyracom/embedded-form-glue',
 ]
 
 function isExternal(id: string): boolean {
 	return externals.some(pkg => id === pkg || id.startsWith(`${pkg}/`))
 }
+
+// directive Next.js : le composant monte un SDK de paiement, il ne tourne que côté client
+const useClient = (chunk: { isEntry: boolean }) => (chunk.isEntry ? '"use client";' : '')
 
 export default defineConfig(({ command }) => {
 	if (command === 'serve') {
@@ -23,27 +26,23 @@ export default defineConfig(({ command }) => {
 	}
 
 	return {
-		plugins: [
-			react(),
-			{
-				name: 'pbs-dropin-css-import',
-				generateBundle(_options, bundle) {
-					const chunk = bundle['index.js']
-					if (chunk && chunk.type === 'chunk') {
-						chunk.code = `import './pbs-dropin.css'\n${chunk.code}`
-					}
-				},
-			},
-		],
+		plugins: [react()],
 		build: {
 			lib: {
 				entry: 'src/index.ts',
-				formats: ['es'],
-				fileName: 'index',
-				cssFileName: 'pbs-dropin',
 			},
 			rollupOptions: {
 				external: isExternal,
+				output: [
+					{ format: 'es', entryFileNames: 'index.js', chunkFileNames: 'chunks/[name]-[hash].js', banner: useClient },
+					{
+						format: 'cjs',
+						entryFileNames: 'index.cjs',
+						chunkFileNames: 'chunks/[name]-[hash].cjs',
+						banner: useClient,
+						exports: 'named',
+					},
+				],
 			},
 		},
 	}

@@ -1,12 +1,27 @@
+/* Toutes les valeurs passent par des variables --pbs-* : la prop appearance les remplit,
+   et l'intégrateur peut aussi les poser dans sa propre feuille de style. */
 .pbs-dropin {
+  --pbs-color-primary: #00112c;
+  --pbs-color-on-primary: #ffffff;
+  --pbs-color-background: transparent;
+  --pbs-color-text: #00112c;
+  --pbs-color-text-secondary: #5b6472;
+  --pbs-color-danger: #b91c1c;
+  --pbs-color-success: #15803d;
+  --pbs-color-border: #d4d4d8;
+  --pbs-font-family: inherit;
+  --pbs-font-size: 14px;
+  --pbs-radius: 6px;
+
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: stretch;
   width: 100%;
   min-width: 0;
-  max-width: none;
-  font-family: Inter, system-ui, sans-serif;
+  color: var(--pbs-color-text);
+  font-family: var(--pbs-font-family);
+  font-size: var(--pbs-font-size);
   box-sizing: border-box;
 }
 
@@ -17,45 +32,142 @@
 }
 
 .pbs-dropin__shell {
-  min-height: 8rem;
   width: 100%;
-  border: 1px dashed #d4d4d8;
-  border-radius: 12px;
-  background: transparent;
+  min-height: 8rem;
+  background: var(--pbs-color-background);
 }
 
-.pbs-dropin__status {
-  padding: 1rem;
-  font-size: 0.875rem;
-  color: #52525b;
+.pbs-dropin__loading {
+  padding: 12px 0;
+  color: var(--pbs-color-text-secondary);
 }
 
 .pbs-dropin__banner {
-  margin: 0.75rem;
-  padding: 0.65rem 0.75rem;
-  border-radius: 8px;
-  font-size: 0.8125rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border-radius: var(--pbs-radius);
 }
 
 .pbs-dropin__banner--error {
-  background: #fef2f2;
-  color: #b91c1c;
+  background: color-mix(in srgb, var(--pbs-color-danger) 9%, transparent);
+  color: var(--pbs-color-danger);
 }
 
 .pbs-dropin__banner--success {
-  background: #ecfdf3;
-  color: #15803d;
+  background: color-mix(in srgb, var(--pbs-color-success) 9%, transparent);
+  color: var(--pbs-color-success);
 }
 
-.pbs-dropin__adyen {
+.pbs-dropin__retry {
+  flex-shrink: 0;
+  padding: 6px 12px;
+  border: 1px solid currentColor;
+  border-radius: var(--pbs-radius);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.pbs-dropin__mount {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 12px;
   width: 100%;
-  padding: 0.75rem;
 }
 
 .pbs-dropin__widget {
+  width: 100%;
   min-height: 120px;
-  padding-top: 0.25rem;
+}
+
+.pbs-dropin__stripe-form {
+  display: grid;
+  gap: 16px;
+}
+
+.pbs-dropin__pay-button {
+  width: 100%;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: var(--pbs-radius);
+  background: var(--pbs-color-primary);
+  color: var(--pbs-color-on-primary);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pbs-dropin__pay-button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+/* Lyra : le formulaire prend toute la largeur au lieu de sa largeur fixe */
+.pbs-dropin .kr-smart-form,
+.pbs-dropin .kr-embedded {
+  width: 100% !important;
+  max-width: none !important;
+}
+
+/* Lyra : le thème force ses styles, seuls les jetons fournis par l'intégrateur le remplacent */
+.pbs-dropin [data-pbs-tokens~='fontFamily'] .kr-smart-form,
+.pbs-dropin [data-pbs-tokens~='fontFamily'] .kr-smart-form * {
+  font-family: var(--pbs-font-family) !important;
+}
+
+.pbs-dropin [data-pbs-tokens~='colorPrimary'] .kr-smart-form .kr-payment-button {
+  border-color: var(--pbs-color-primary) !important;
+  background: var(--pbs-color-primary) !important;
+}
+
+.pbs-dropin [data-pbs-tokens~='colorOnPrimary'] .kr-smart-form .kr-payment-button {
+  color: var(--pbs-color-on-primary) !important;
+}
+
+.pbs-dropin [data-pbs-tokens~='borderRadius'] .kr-smart-form .kr-payment-button,
+.pbs-dropin [data-pbs-tokens~='borderRadius'] .kr-smart-form .kr-field-wrapper,
+.pbs-dropin [data-pbs-tokens~='borderRadius'] .kr-smart-form .kr-methods-list-row {
+  border-radius: var(--pbs-radius) !important;
+}
+
+.pbs-dropin [data-pbs-tokens~='colorBorder'] .kr-smart-form .kr-field-wrapper,
+.pbs-dropin [data-pbs-tokens~='colorBorder'] .kr-smart-form .kr-methods-list-row {
+  border-color: var(--pbs-color-border) !important;
+}
+
+.pbs-dropin [data-pbs-tokens~='colorBackground'] .kr-smart-form .kr-field-wrapper {
+  background: var(--pbs-color-background) !important;
+}
+
+.pbs-dropin [data-pbs-tokens~='colorText'] .kr-smart-form .kr-methods-list-row,
+.pbs-dropin [data-pbs-tokens~='colorText'] .kr-smart-form .kr-card-header-label {
+  color: var(--pbs-color-text) !important;
+}
+
+.pbs-dropin [data-pbs-tokens~='colorDanger'] .kr-smart-form .kr-form-error,
+.pbs-dropin [data-pbs-tokens~='colorDanger'] .kr-smart-form .kr-field-wrapper.kr-error {
+  border-color: var(--pbs-color-danger) !important;
+  color: var(--pbs-color-danger) !important;
+}
+
+/* Adyen : ses boutons ne reprennent pas la police de la page sans cette règle */
+.pbs-dropin [data-pbs-tokens~='fontFamily'] .adyen-checkout__dropin button {
+  font-family: inherit;
+}
+
+/* le bandeau de résultat reçoit le focus sans contour de champ de saisie */
+.pbs-dropin__banner:focus,
+.pbs-dropin__message:focus {
+  outline: none;
+}
+
+.pbs-dropin__banner:focus-visible,
+.pbs-dropin__message:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
 }

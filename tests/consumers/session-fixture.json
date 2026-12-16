@@ -1,0 +1,4 @@
+{
+  "pspProvider": "adyen",
+  "clientSession": "{\"id\":\"CS_CONSUMER\",\"sessionData\":\"Ab02data\",\"clientKey\":\"test_consumer_key\",\"environment\":\"test\"}"
+}

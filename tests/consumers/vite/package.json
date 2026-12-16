@@ -1,0 +1,16 @@
+{
+  "name": "consumer-vite",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "vite build"
+  },
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "vite": "8.4.4",
+    "@vitejs/plugin-react": "6.3.1"
+  }
+}

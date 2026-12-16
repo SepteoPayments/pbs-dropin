@@ -1,0 +1,19 @@
+{
+  "name": "consumer-jest",
+  "private": true,
+  "scripts": {
+    "check": "jest"
+  },
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@babel/preset-env": "7.29.20",
+    "@babel/preset-react": "7.29.17",
+    "@testing-library/react": "16.3.3",
+    "babel-jest": "30.5.2",
+    "jest": "30.5.2",
+    "jest-environment-jsdom": "30.5.2"
+  }
+}
