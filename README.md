@@ -44,7 +44,8 @@ Your server gets an access token and opens a session on the Septeo Payments publ
 - set `shopperEnrichment.shopperLocale` to the same value as the `locale` prop, so that the PSP names the payment methods in that language;
 - put your order reference in `returnUrl`, and keep `{ clientSession, pspProvider }` on your server with that reference: you need them again on the [return page](#redirect-return);
 - when the payment page is loaded again, serve the kept session if its `expiresAt` is not passed and the component did not report `SESSION_EXPIRED`; otherwise open a new one;
-- for Google Pay, pass `googlePay.merchantOrigin` once your Septeo contact has registered your domain.
+- declare every domain that shows the payment page (back office, **Domains to allow**, or ask your Septeo contact): the form does not load on an undeclared domain;
+- for Google Pay, also pass `googlePay.merchantOrigin` with that declared domain.
 
 ## Page: the component
 
@@ -113,7 +114,7 @@ Both receive:
 
 The message of the final status receives the focus, so that keyboard and screen reader users hear the result.
 
-A partial payment (gift card, ANCV) is never reported as completed: the form asks for the rest of the amount.
+A partial payment (ANCV with a card) is never reported as completed: the form asks for the rest of the amount.
 
 A refusal the customer can fix in the form itself (input error, card declined inside the Stripe or Lyra form) is shown by the PSP form and calls no callback: the customer corrects and pays again. Adyen reports a declined card as `REFUSED`.
 
@@ -178,7 +179,7 @@ The customer always sees a translated message, never the technical text.
 
 The Adyen form bundles the payment methods the platform uses: cards (Visa, Mastercard, Carte Bancaire, Amex…), Apple Pay, Google Pay, PayPal, Klarna, SEPA Direct Debit, ANCV, Pay by Bank, gift cards, French meal vouchers, Bancontact (card and mobile), Twint, Trustly, EPS, MB WAY, Multibanco, BLIK, Polish online banking, Swish, Vipps, Riverty, Amazon Pay and WeChat Pay. A method of the store outside this list is hidden and reported by `CONFIGURATION_ERROR`. Stripe and Lyra show the methods of their own form.
 
-Google Pay and Apple Pay only show on a domain registered for your account: your Septeo contact registers it.
+The whole form only loads on a domain declared for your account, and Google Pay and Apple Pay depend on it too (see [Server](#server-open-the-session)).
 
 ## Appearance
 
@@ -301,7 +302,7 @@ The return to your page does not prove the payment: show "confirmation in progre
 
 ## Webhooks are the source of truth
 
-`onPaymentCompleted` is for display only: the customer can close the page, lose the network or be redirected before it is called. Confirm the order only when your server receives the `AUTHORISATION` notification, then follow the payment with `CAPTURE`, `CAPTURE_FAILED`, `CANCELLATION`, `REFUND`… The events, their content and their signature are in the **Notifications** section of the Septeo Payments API documentation.
+`onPaymentCompleted` is for display only: the customer can close the page, lose the network or be redirected before it is called. Confirm the order only when your server receives the `AUTHORISATION` notification, then follow the payment with `AUTO_CAPTURE` or `CAPTURE`, `CAPTURE_FAILED`, `CANCELLATION`, `REFUND`… The events, their content and their signature are in the notification guide published next to the API documentation in the back office.
 
 ## Content Security Policy
 
