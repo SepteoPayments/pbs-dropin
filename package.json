@@ -1,8 +1,8 @@
 {
   "name": "pbs-dropin",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "type": "module",
-  "description": "Septeo Payments payment component: mounts the Adyen, Stripe or Lyra form of a server-created public session",
+  "description": "Septeo Payments payment component: mounts the Adyen, Stripe or Lyra form of a server-created public session (React and Vue 3)",
   "license": "MIT",
   "author": "Septeo Payments",
   "repository": {
@@ -23,8 +23,26 @@
       "require": "./dist/index.cjs",
       "default": "./dist/index.js"
     },
+    "./react": {
+      "types": "./dist/react/index.d.ts",
+      "import": "./dist/react/index.js",
+      "require": "./dist/react/index.cjs",
+      "default": "./dist/react/index.js"
+    },
+    "./vue": {
+      "types": "./dist/vue/index.d.ts",
+      "import": "./dist/vue/index.js",
+      "require": "./dist/vue/index.cjs",
+      "default": "./dist/vue/index.js"
+    },
     "./styles": "./dist/pbs-dropin.css",
     "./package.json": "./package.json"
+  },
+  "typesVersions": {
+    "*": {
+      "react": ["dist/react/index.d.ts"],
+      "vue": ["dist/vue/index.d.ts"]
+    }
   },
   "files": [
     "dist",
@@ -50,7 +68,19 @@
   },
   "peerDependencies": {
     "react": ">=18",
-    "react-dom": ">=18"
+    "react-dom": ">=18",
+    "vue": ">=3.3"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    },
+    "vue": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@testing-library/jest-dom": "^6.9.1",
@@ -60,12 +90,14 @@
     "@types/react-dom": "^19.2.4",
     "@vitejs/plugin-react": "^6.0.5",
     "@vitest/coverage-v8": "4.1.11",
+    "@vue/test-utils": "^2.4.6",
     "jsdom": "^29.1.1",
     "react": "19.2.8",
     "react-dom": "19.2.8",
     "typescript": "5.9.3",
     "vite": "~8.2.6",
-    "vitest": "^4.1.10"
+    "vitest": "^4.1.10",
+    "vue": "^3.5.13"
   },
   "dependencies": {
     "@adyen/adyen-web": "^6.44.0",

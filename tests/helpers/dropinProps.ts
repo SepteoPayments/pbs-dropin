@@ -1,4 +1,4 @@
-import type { PbsDropinProps } from '../../src/types'
+import type { PbsDropinProps } from '../../src/react/props'
 
 export function adyenClientSessionJson(overrides: Record<string, unknown> = {}): string {
 	return JSON.stringify({

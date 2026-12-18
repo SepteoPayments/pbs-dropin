@@ -114,6 +114,9 @@ const sessionRes = await fetch(`${gateway}/api/public/v1/sessions`, {
 		reference: `playground-${Date.now()}`,
 		returnUrl: 'http://localhost:5174/return',
 		capture: { mode: 'IMMEDIATE' },
+		// requis pour le setup Adyen Web : sans pays, /setup renvoie countryCode null → MOUNT_FAILED
+		shopperCountryCode: 'FR',
+		shopperEnrichment: { shopperLocale: 'fr-FR' },
 	}),
 })
 

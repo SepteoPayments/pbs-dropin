@@ -1,7 +1,7 @@
 import { AdyenCheckout } from '@adyen/adyen-web'
 import { render, screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { PbsDropin } from '../../src/components/PbsDropin'
+import { PbsDropin } from '../../src/react/PbsDropin'
 import { adyenClientSessionJson, dropinTestProps } from '../helpers/dropinProps'
 
 const { mountMock, unmountMock, submitDetailsMock } = vi.hoisted(() => ({

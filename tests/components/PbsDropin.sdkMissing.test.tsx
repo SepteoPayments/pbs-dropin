@@ -1,6 +1,6 @@
 import { render, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import { PbsDropin } from '../../src/components/PbsDropin'
+import { PbsDropin } from '../../src/react/PbsDropin'
 
 vi.mock('@stripe/stripe-js', () => {
 	throw new Error("Cannot find package '@stripe/stripe-js'")
