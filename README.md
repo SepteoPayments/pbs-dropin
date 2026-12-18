@@ -46,7 +46,7 @@ import { PbsDropin } from "pbs-dropin/vue";
 import "pbs-dropin/styles";
 ```
 
-Custom messages use the `#message` slot (equivalent of React `renderMessage`).
+Custom messages use the `#message` slot (equivalent of React `renderMessage`). The slot receives a `PbsMessage`: destructure `{ kind, text, retry }` or bind the whole object as `#message="message"` and read `message.text`.
 
 ## Server: open the session
 
@@ -133,7 +133,7 @@ const props = defineProps<{ clientSession: string; pspProvider: string }>();
 | `onMessage` | `(message: PbsMessage \| null) => void` | The current message, to show it anywhere in your page; `null` when it goes away. |
 | `debug` | `boolean` | Default `false`. Logs the mount steps in the console, prefixed `[PbsDropin]`. Leave it off in production. |
 
-**Vue:** there is no `renderMessage` prop. Use the `#message` slot with the same `PbsMessage` fields (`kind`, `text`, `status`, `code`, `retry`). Callbacks are the same camelCase props as React (`onReady`, `onPaymentCompleted`, …), passed in templates as `:on-ready`, `:on-payment-completed`, etc.
+**Vue:** there is no `renderMessage` prop. The `#message` slot receives a `PbsMessage` as its scoped props (`kind`, `text`, `status`, `code`, `retry`), the same object React passes to `renderMessage(message)`. Use `#message="{ kind, text, retry }"` or `#message="message"` (`message.text`). Callbacks are the same camelCase props as React (`onReady`, `onPaymentCompleted`, …), passed in templates as `:on-ready`, `:on-payment-completed`, etc.
 
 ## Callbacks
 
@@ -170,11 +170,11 @@ By default, the result and error messages are shown above the form, in the langu
 | change a text | `messages` |
 | change the colours, font, radius | `appearance.variables`, or the `--pbs-*` CSS variables on `.pbs-dropin` |
 | put the message under the form | `messagesPosition="bottom"` |
-| draw your own message in the same place | `renderMessage` |
+| draw your own message in the same place | React `renderMessage`, or Vue `#message` |
 | show the message elsewhere in your page | `showMessages={false}` and `onMessage` |
 | show nothing | `showMessages={false}` |
 
-`renderMessage` and `onMessage` receive a `PbsMessage`:
+`renderMessage`, the Vue `#message` slot, and `onMessage` all receive a `PbsMessage`:
 
 | Field | Content |
 | --- | --- |
@@ -196,7 +196,16 @@ By default, the result and error messages are shown above the form, in the langu
 />
 ```
 
-With `renderMessage`, the package keeps the wrapper that carries `role="alert"` or `role="status"` and the focus on the final result: your content stays accessible. With `onMessage`, these are yours: give your message a live region. Without the package messages, offer the customer a way to retry, with `message.retry` or by changing the React `key` of the component.
+```vue
+<template #message="{ kind, text, retry }">
+  <MyAlert :tone="kind">
+    {{ text }}
+    <MyButton v-if="retry" @click="retry">Try again</MyButton>
+  </MyAlert>
+</template>
+```
+
+With `renderMessage` or `#message`, the package keeps the wrapper that carries `role="alert"` or `role="status"` and the focus on the final result: your content stays accessible. With `onMessage`, these are yours: give your message a live region. Without the package messages, offer the customer a way to retry, with `message.retry` or by changing the React `key` of the component (Vue: remount with a new `key`).
 
 ## Errors
 

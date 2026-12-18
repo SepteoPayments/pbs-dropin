@@ -198,7 +198,7 @@ export const PbsDropin = defineComponent({
 									role: current.kind === 'error' ? 'alert' : 'status',
 									'aria-live': current.kind === 'error' ? 'assertive' : 'polite',
 								},
-								slots.message({ message: publicMessage })
+								slots.message(publicMessage)
 							)
 						: h(
 								'div',

@@ -96,12 +96,14 @@ describe('PbsDropin (Vue)', () => {
 				onError,
 			},
 			slots: {
-				message: (slotProps: { message: PbsMessage }) =>
-					h('span', { class: 'custom-slot' }, slotProps.message.text),
+				message: (slotProps: PbsMessage) =>
+					h('span', { class: 'custom-slot' }, slotProps.text),
 			},
 		})
 		await flushPromises()
-		expect(wrapper.find('.custom-slot').exists()).toBe(true)
+		const custom = wrapper.find('.custom-slot')
+		expect(custom.exists()).toBe(true)
+		expect(custom.text().length).toBeGreaterThan(0)
 		expect(wrapper.find('.pbs-dropin__message').exists()).toBe(true)
 	})
 })

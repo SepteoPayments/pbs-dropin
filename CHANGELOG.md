@@ -5,7 +5,7 @@
 Non-breaking. Existing `import { PbsDropin } from "pbs-dropin"` keeps working for React.
 
 ### Added
-- Vue 3 entry: `import { PbsDropin } from "pbs-dropin/vue"`. Same business props as React; custom messages use the `#message` slot instead of `renderMessage`.
+- Vue 3 entry: `import { PbsDropin } from "pbs-dropin/vue"`. Same business props as React; custom messages use the `#message` slot instead of `renderMessage`. The slot receives a `PbsMessage` (`kind`, `text`, `status`, `code`, `retry`), same object as React `renderMessage(message)`.
 - Explicit React entry: `import { PbsDropin } from "pbs-dropin/react"` (same component as the root export).
 - Optional peers: install `react` / `react-dom` for React, or `vue` for Vue. You only need the framework you use.
 - Consumer check for a Vue Vite app (`npm run test:consumers`).
