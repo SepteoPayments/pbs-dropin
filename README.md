@@ -1,6 +1,6 @@
 # pbs-dropin
 
-React payment component for Septeo Payments. Version **1.1.0**.
+Payment component for Septeo Payments. Version **1.2.0**. React and Vue 3.
 
 Your **server** opens a payment session on the Septeo Payments public API. Your **page** passes the session to `PbsDropin`, which mounts the payment form of the PSP that holds the session. Card data never goes through your servers or ours.
 
@@ -27,14 +27,26 @@ When the API opens Stripe or Lyra, the same version of the component mounts them
 npm install pbs-dropin
 ```
 
-Peers: `react` and `react-dom` (>= 18). The Adyen, Stripe and Lyra SDKs come with the package: you install none of them. Each one is in its own chunk, downloaded by the browser only when a session of that PSP is mounted.
+Peers (optional): install `react` and `react-dom` (>= 18) for React, or `vue` (>= 3.3) for Vue. The Adyen, Stripe and Lyra SDKs come with the package: you install none of them. Each one is in its own chunk, downloaded by the browser only when a session of that PSP is mounted.
 
-Load the stylesheet once, anywhere in your app:
+### React
+
+Root import stays the React component (compatible with 1.1.0). Prefer the explicit path in new code:
 
 ```tsx
-import { PbsDropin } from "pbs-dropin";
+import { PbsDropin } from "pbs-dropin/react";
+// or: import { PbsDropin } from "pbs-dropin";
 import "pbs-dropin/styles";
 ```
+
+### Vue 3
+
+```ts
+import { PbsDropin } from "pbs-dropin/vue";
+import "pbs-dropin/styles";
+```
+
+Custom messages use the `#message` slot (equivalent of React `renderMessage`). The slot receives a `PbsMessage`: destructure `{ kind, text, retry }` or bind the whole object as `#message="message"` and read `message.text`.
 
 ## Server: open the session
 
@@ -49,9 +61,11 @@ Your server gets an access token and opens a session on the Septeo Payments publ
 
 ## Page: the component
 
+### React
+
 ```tsx
 "use client";
-import { PbsDropin } from "pbs-dropin";
+import { PbsDropin } from "pbs-dropin/react";
 import "pbs-dropin/styles";
 
 export function Checkout({ clientSession, pspProvider }: { clientSession: string; pspProvider: string }) {
@@ -73,6 +87,33 @@ export function Checkout({ clientSession, pspProvider }: { clientSession: string
 }
 ```
 
+### Vue 3
+
+```vue
+<script setup lang="ts">
+import { PbsDropin } from "pbs-dropin/vue";
+import "pbs-dropin/styles";
+
+const props = defineProps<{ clientSession: string; pspProvider: string }>();
+</script>
+
+<template>
+  <PbsDropin
+    :session="{ clientSession: props.clientSession, pspProvider: props.pspProvider }"
+    locale="fr-FR"
+    :on-ready="() => console.info('form ready')"
+    :on-payment-completed="(result) => console.info(result.status)"
+    :on-error="(error) => console.error(error.code, error.message)"
+  >
+    <!-- optional: same role as React renderMessage -->
+    <template #message="{ kind, text, retry }">
+      <p :data-kind="kind">{{ text }}</p>
+      <button v-if="retry" type="button" @click="retry">Retry</button>
+    </template>
+  </PbsDropin>
+</template>
+```
+
 ## Props
 
 | Prop | Type | Role |
@@ -88,9 +129,11 @@ export function Checkout({ clientSession, pspProvider }: { clientSession: string
 | `onError` | `(error: PbsDropinError) => void` | See [Errors](#errors). |
 | `showMessages` | `boolean` | Default `true`. `false` hides the result and error messages; the callbacks still report everything. See [Messages](#messages). |
 | `messagesPosition` | `'top' \| 'bottom'` | Default `top`. Message above or under the form. |
-| `renderMessage` | `(message: PbsMessage) => ReactNode` | Your own message content, in place of the package one. |
+| `renderMessage` | `(message: PbsMessage) => ReactNode` | **React only.** Your own message content, in place of the package one. |
 | `onMessage` | `(message: PbsMessage \| null) => void` | The current message, to show it anywhere in your page; `null` when it goes away. |
 | `debug` | `boolean` | Default `false`. Logs the mount steps in the console, prefixed `[PbsDropin]`. Leave it off in production. |
+
+**Vue:** there is no `renderMessage` prop. The `#message` slot receives a `PbsMessage` as its scoped props (`kind`, `text`, `status`, `code`, `retry`), the same object React passes to `renderMessage(message)`. Use `#message="{ kind, text, retry }"` or `#message="message"` (`message.text`). Callbacks are the same camelCase props as React (`onReady`, `onPaymentCompleted`, …), passed in templates as `:on-ready`, `:on-payment-completed`, etc.
 
 ## Callbacks
 
@@ -127,11 +170,11 @@ By default, the result and error messages are shown above the form, in the langu
 | change a text | `messages` |
 | change the colours, font, radius | `appearance.variables`, or the `--pbs-*` CSS variables on `.pbs-dropin` |
 | put the message under the form | `messagesPosition="bottom"` |
-| draw your own message in the same place | `renderMessage` |
+| draw your own message in the same place | React `renderMessage`, or Vue `#message` |
 | show the message elsewhere in your page | `showMessages={false}` and `onMessage` |
 | show nothing | `showMessages={false}` |
 
-`renderMessage` and `onMessage` receive a `PbsMessage`:
+`renderMessage`, the Vue `#message` slot, and `onMessage` all receive a `PbsMessage`:
 
 | Field | Content |
 | --- | --- |
@@ -153,7 +196,16 @@ By default, the result and error messages are shown above the form, in the langu
 />
 ```
 
-With `renderMessage`, the package keeps the wrapper that carries `role="alert"` or `role="status"` and the focus on the final result: your content stays accessible. With `onMessage`, these are yours: give your message a live region. Without the package messages, offer the customer a way to retry, with `message.retry` or by changing the React `key` of the component.
+```vue
+<template #message="{ kind, text, retry }">
+  <MyAlert :tone="kind">
+    {{ text }}
+    <MyButton v-if="retry" @click="retry">Try again</MyButton>
+  </MyAlert>
+</template>
+```
+
+With `renderMessage` or `#message`, the package keeps the wrapper that carries `role="alert"` or `role="status"` and the focus on the final result: your content stays accessible. With `onMessage`, these are yours: give your message a live region. Without the package messages, offer the customer a way to retry, with `message.retry` or by changing the React `key` of the component (Vue: remount with a new `key`).
 
 ## Errors
 
@@ -410,6 +462,10 @@ The form mounts asynchronously: React may print `act(...)` warnings in tests tha
 
 Current versions of Chrome, Edge, Firefox and Safari (Safari 16.2 or later), on desktop and mobile, within the limits of each PSP SDK.
 
+## Migration from 1.1.0
+
+1.2.0 is non-breaking for React: keep `import { PbsDropin } from "pbs-dropin"` or switch to `pbs-dropin/react`. New Vue apps use `pbs-dropin/vue`. See the [CHANGELOG](./CHANGELOG.md).
+
 ## Migration from 1.0.0
 
 1.1.0 keeps the 1.0.0 API: no code change is required in JavaScript. Behaviour changes and deprecations are listed in the [CHANGELOG](./CHANGELOG.md). In short:
@@ -450,9 +506,10 @@ flowchart LR
 
 ```bash
 npm install
-npm run dev              # playground: paste a session created by a server
+npm run session:sandbox  # writes dev/sandbox-session.json (sandbox Adyen session)
+npm run dev              # React playground (port 5174): paste a session or load the sandbox file
 npm test
 npm run type-check
 npm run build
-npm run test:consumers   # builds the package and installs it in Vite, Next.js and Jest apps
+npm run test:consumers   # Vite, Next.js, Jest (React) and Vue Vite consumers
 ```

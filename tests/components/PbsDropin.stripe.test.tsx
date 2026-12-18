@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { StrictMode } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { PbsDropin } from '../../src/components/PbsDropin'
+import { PbsDropin } from '../../src/react/PbsDropin'
 import { stripeSdk } from '../helpers/stripeSdkMock'
 
 vi.mock('@stripe/stripe-js', async () => {

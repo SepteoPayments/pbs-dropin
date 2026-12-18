@@ -1,6 +1,6 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
-import { PbsDropin } from '../../src/components/PbsDropin'
+import { PbsDropin } from '../../src/react/PbsDropin'
 import { simulateLyraThemeLoad } from '../helpers/lyraSdkMock'
 
 vi.mock('@lyracom/embedded-form-glue', async () => {

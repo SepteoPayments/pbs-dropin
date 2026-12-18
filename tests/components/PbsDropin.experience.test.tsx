@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { PbsDropin } from '../../src/components/PbsDropin'
+import { PbsDropin } from '../../src/react/PbsDropin'
 import { adyenSdk } from '../helpers/adyenSdkMock'
 import { dropinTestProps } from '../helpers/dropinProps'
 

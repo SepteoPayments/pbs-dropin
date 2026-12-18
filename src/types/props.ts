@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react'
 import type { PaymentStatus, PbsErrorCode, PspProvider } from './enums'
 import type { PbsAppearance } from './appearance'
 import type { PbsDropinError } from './errors'
@@ -26,7 +25,8 @@ export interface PbsMessage {
 	retry?: () => void
 }
 
-export type PbsDropinProps = {
+/** Framework-agnostic props (no ReactNode / Vue VNode). */
+export type PbsDropinBaseProps = {
 	/** Copy of `clientSession` + `pspProvider` from the session API response. */
 	session: PbsSessionProp
 	/** UI locale (e.g. `fr-FR`). Default `fr-FR`. */
@@ -47,8 +47,6 @@ export type PbsDropinProps = {
 	showMessages?: boolean
 	// place des bandeaux par rapport au formulaire, au-dessus par défaut
 	messagesPosition?: 'top' | 'bottom'
-	// contenu du bandeau à la place de celui du paquet
-	renderMessage?: (message: PbsMessage) => ReactNode
 	// message courant, ou null quand il disparaît, pour l'afficher ailleurs dans la page
 	onMessage?: (message: PbsMessage | null) => void
 	// journal de débogage dans la console, coupé par défaut

@@ -6,6 +6,7 @@ const externals = [
 	'react-dom',
 	'react/jsx-runtime',
 	'react/jsx-dev-runtime',
+	'vue',
 	'@adyen/adyen-web',
 	'@stripe/stripe-js',
 	'@lyracom/embedded-form-glue',
@@ -16,7 +17,17 @@ function isExternal(id: string): boolean {
 }
 
 // directive Next.js : le composant monte un SDK de paiement, il ne tourne que côté client
-const useClient = (chunk: { isEntry: boolean }) => (chunk.isEntry ? '"use client";' : '')
+const useClient = (chunk: { isEntry: boolean; name?: string; fileName?: string }) => {
+	if (!chunk.isEntry) {
+		return ''
+	}
+	// Vue entry must not get "use client"
+	const name = chunk.name ?? ''
+	if (name.includes('vue') || String(chunk.fileName ?? '').includes('vue')) {
+		return ''
+	}
+	return '"use client";'
+}
 
 export default defineConfig(({ command }) => {
 	if (command === 'serve') {
@@ -29,17 +40,34 @@ export default defineConfig(({ command }) => {
 		plugins: [react()],
 		build: {
 			lib: {
-				entry: 'src/index.ts',
+				entry: {
+					index: 'src/index.ts',
+					'react/index': 'src/react/index.ts',
+					'vue/index': 'src/vue/index.ts',
+				},
 			},
 			rollupOptions: {
 				external: isExternal,
 				output: [
-					{ format: 'es', entryFileNames: 'index.js', chunkFileNames: 'chunks/[name]-[hash].js', banner: useClient },
+					{
+						format: 'es',
+						entryFileNames: '[name].js',
+						chunkFileNames: 'chunks/[name]-[hash].js',
+						banner: chunk => useClient(chunk),
+					},
 					{
 						format: 'cjs',
-						entryFileNames: 'index.cjs',
+						entryFileNames: chunk => {
+							if (chunk.name === 'react/index') {
+								return 'react/index.cjs'
+							}
+							if (chunk.name === 'vue/index') {
+								return 'vue/index.cjs'
+							}
+							return 'index.cjs'
+						},
 						chunkFileNames: 'chunks/[name]-[hash].cjs',
-						banner: useClient,
+						banner: chunk => useClient(chunk),
 						exports: 'named',
 					},
 				],

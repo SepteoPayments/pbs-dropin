@@ -8,7 +8,7 @@ export type {
 } from './appearance'
 export type { AdyenEnvironment, PaymentStatus, PbsErrorCode, PspProvider } from './enums'
 export type { PbsDropinError } from './errors'
-export type { PbsDropinProps, PbsMessage, PbsPaymentResult } from './props'
+export type { PbsDropinBaseProps, PbsMessage, PbsPaymentResult } from './props'
 export type {
 	AdyenClientSession,
 	AdyenGooglePayConfig,
