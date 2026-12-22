@@ -1,6 +1,6 @@
 # pbs-dropin
 
-Payment component for Septeo Payments. Version **1.2.0**. React and Vue 3.
+Payment component for Septeo Payments. Version **1.2.1**. React and Vue 3.
 
 Your **server** opens a payment session on the Septeo Payments public API. Your **page** passes the session to `PbsDropin`, which mounts the payment form of the PSP that holds the session. Card data never goes through your servers or ours.
 
@@ -461,6 +461,10 @@ The form mounts asynchronously: React may print `act(...)` warnings in tests tha
 ## Supported browsers
 
 Current versions of Chrome, Edge, Firefox and Safari (Safari 16.2 or later), on desktop and mobile, within the limits of each PSP SDK.
+
+## Migration from 1.2.0
+
+1.2.1 aligns the Vue `#message` slot with this README: the slot props are the `PbsMessage` fields (`kind`, `text`, `status`, `code`, `retry`). Published `1.2.0` wrapped them as `{ message }`. Replace `#message="{ message }"` with `#message="{ kind, text, retry }"` or `#message="message"`.
 
 ## Migration from 1.1.0
 

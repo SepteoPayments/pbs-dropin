@@ -1,6 +1,6 @@
 {
   "name": "pbs-dropin",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "type": "module",
   "description": "Septeo Payments payment component: mounts the Adyen, Stripe or Lyra form of a server-created public session (React and Vue 3)",
   "license": "MIT",
