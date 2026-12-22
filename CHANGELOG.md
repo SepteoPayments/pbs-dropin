@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.1 - 2026-12-22
+
+### Fixed
+- Vue `#message` slot: it receives the `PbsMessage` fields directly (`kind`, `text`, `status`, `code`, `retry`), as documented in the README. Copying `#message="{ kind, text, retry }"` now fills the banner.
+
+Published `1.2.0` called the slot with `{ message }`. If a Vue app already used `#message="{ message }"`, switch to `#message="{ kind, text, retry }"` or `#message="message"`.
+
 ## 1.2.0 - 2026-12-18
 
 Non-breaking. Existing `import { PbsDropin } from "pbs-dropin"` keeps working for React.
